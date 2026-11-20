@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Premium Minimal Light Mode */
+    --background: 210 40% 98%;           /* #F8FAFC */
+    --foreground: 222.2 47.4% 11.2%;     /* #0F172A */
+
+    --card: 0 0% 100%;                   /* #FFFFFF (Surface) */
+    --card-foreground: 222.2 47.4% 11.2%;/* #0F172A */
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+
+    --primary: 191.6 91.4% 36.5%;        /* #0891B2 (Accent Light) */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96.1%;          /* #F1F5F9 (Secondary surface) */
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;              /* #F1F5F9 */
+    --muted-foreground: 215.4 16.3% 46.9%; /* #64748B (Secondary text) */
+
+    --accent: 191.6 91.4% 36.5%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;        /* #EF4444 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214.3 31.8% 91.4%;         /* #E2E8F0 */
+    --input: 214.3 31.8% 91.4%;
+    --ring: 191.6 91.4% 36.5%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    /* Premium Minimal Dark Mode */
+    --background: 222.9 38.9% 7.1%;      /* #0B0F19 (Background) */
+    --foreground: 210 40% 96.1%;         /* #F1F5F9 (Primary text) */
+
+    --card: 220.9 39.3% 11%;             /* #111827 (Surface) */
+    --card-foreground: 210 40% 96.1%;
+
+    --popover: 220.9 39.3% 11%;
+    --popover-foreground: 210 40% 96.1%;
+
+    --primary: 188.7 94.5% 42.7%;        /* #06B6D4 (Accent Dark) */
+    --primary-foreground: 222.9 38.9% 7.1%;
+
+    --secondary: 220 36.4% 12.9%;        /* #151D2D (Secondary surface) */
+    --secondary-foreground: 210 40% 96.1%;
+
+    --muted: 220 36.4% 12.9%;            /* #151D2D */
+    --muted-foreground: 215.4 25% 65.1%; /* #94A3B8 (Secondary text) */
+
+    --accent: 188.7 94.5% 42.7%;
+    --accent-foreground: 222.9 38.9% 7.1%;
+
+    --destructive: 0 84.2% 60.2%;        /* #EF4444 */
+    --destructive-foreground: 210 40% 96.1%;
+
+    --border: 216 28.3% 20.8%;           /* #263244 */
+    --input: 216 28.3% 20.8%;
+    --ring: 188.7 94.5% 42.7%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom clean scrollbars (no gradients, minimal thumb) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Three Canvas focus style */
+canvas:focus {
+  outline: none;
+}
