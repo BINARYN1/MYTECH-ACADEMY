@@ -101,7 +101,7 @@ export const VocabFlashcards: React.FC<VocabFlashcardsProps> = ({
       {/* 3D Flip Flashcard */}
       <div
         onClick={() => setIsFlipped(!isFlipped)}
-        className="w-full h-72 rounded-3xl bg-card border-2 border-border hover:border-primary/50 shadow-sm hover:shadow-md p-8 cursor-pointer select-none transition-all duration-300 relative flex flex-col items-center justify-center text-center group"
+        className="w-full h-72 rounded-xl bg-card border-2 border-border hover:border-primary/50 shadow-sm hover:shadow-md p-8 cursor-pointer select-none transition-all duration-300 relative flex flex-col items-center justify-center text-center group"
       >
         {/* Flip hint chip */}
         <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-muted/80 border border-border text-[11px] text-muted-foreground flex items-center gap-1.5 font-mono">

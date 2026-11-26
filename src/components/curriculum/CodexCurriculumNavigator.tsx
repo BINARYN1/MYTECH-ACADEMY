@@ -34,7 +34,7 @@ export const CodexCurriculumNavigator: React.FC<CodexCurriculumNavigatorProps> =
   const activeModule = modules[activeModuleIndex] || modules[0];
 
   return (
-    <div className="rounded-3xl bg-card border border-border overflow-hidden shadow-2xl space-y-0">
+    <div className="rounded-xl bg-card border border-border overflow-hidden shadow-2xl space-y-0">
       
       {/* Film-Slate Academic Header */}
       <div className="p-6 sm:p-8 bg-muted/20 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-6">

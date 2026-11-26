@@ -253,7 +253,7 @@ export const BossBattlePage: React.FC = () => {
           <div className="h-5 w-[1px] bg-border hidden sm:block" />
 
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-600 to-amber-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-destructive/15 text-destructive border border-destructive/20 flex items-center justify-center font-bold shrink-0">
               <Swords className="w-5 h-5" />
             </div>
             <div>
@@ -417,7 +417,7 @@ export const BossBattlePage: React.FC = () => {
                 <button
                   disabled={isRunningTests}
                   onClick={handleRunCombatCode}
-                  className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold text-xs flex items-center gap-2 shadow-md transition disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold text-xs flex items-center gap-2 transition disabled:opacity-50"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
                   {isRunningTests ? 'Hujum Qilinmoqda...' : 'Kod Tekshiruvi & Hujum'}

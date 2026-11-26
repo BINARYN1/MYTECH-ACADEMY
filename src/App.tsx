@@ -40,6 +40,14 @@ import { CodeVisualizerPage } from './pages/CodeVisualizerPage';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { PersonalWorkspacePage } from './pages/PersonalWorkspacePage';
 import { UserAIWorkspacePage } from './pages/UserAIWorkspacePage';
+import { ResourcesPage } from './pages/ResourcesPage';
+import { CareerRoadmapPage } from './pages/CareerRoadmapPage';
+import { RoboticsPage } from './pages/RoboticsPage';
+import { RoboticsLessonViewerPage } from './pages/RoboticsLessonViewerPage';
+import { WorldMapPage } from './pages/WorldMapPage';
+import { CodeCityPage } from './pages/CodeCityPage';
+import { CodeCityMissionPage } from './pages/CodeCityMissionPage';
+import { CodeCityNeonMissionPage } from './pages/CodeCityNeonMissionPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -107,6 +115,10 @@ export const App: React.FC = () => {
                       {/* 2. Main Student App Layout containing Collapsible Sidebar & Header */}
                       <Route element={<AppLayout />}>
                         <Route path="/" element={<HomePage />} />
+                        <Route path="/world" element={<WorldMapPage />} />
+                        <Route path="/world/code-city" element={<CodeCityPage />} />
+                        <Route path="/world/code-city/mission/terminal" element={<CodeCityMissionPage />} />
+                        <Route path="/world/code-city/mission/neon-grid" element={<CodeCityNeonMissionPage />} />
                         <Route path="/courses" element={<CoursesPage />} />
                         <Route path="/learn" element={<Navigate to="/courses" replace />} />
                         <Route path="/my-learning" element={<MyLearningPage />} />
@@ -119,7 +131,7 @@ export const App: React.FC = () => {
                         <Route path="/mentor" element={<MentorPage />} />
                         <Route path="/progress" element={<ProgressPage />} />
                         <Route path="/settings" element={<SettingsPage />} />
-                        <Route path="/companions" element={<UserAIWorkspacePage />} />
+                        <Route path="/companions" element={<CompanionsPage />} />
                         <Route path="/ai-assistant" element={<UserAIWorkspacePage />} />
                         <Route path="/mylang" element={<MyLangPage />} />
                         <Route path="/quests" element={<QuestsPage />} />
@@ -135,8 +147,12 @@ export const App: React.FC = () => {
                         <Route path="/virtual-lab" element={<VirtualLabPage />} />
                         <Route path="/code-visualizer" element={<CodeVisualizerPage />} />
                         <Route path="/achievements" element={<AchievementsPage />} />
+                        <Route path="/career-roadmap" element={<CareerRoadmapPage />} />
+                        <Route path="/robotics" element={<RoboticsPage />} />
+                        <Route path="/robotics/lesson/:lessonId" element={<RoboticsLessonViewerPage />} />
                         <Route path="/workspace" element={<PersonalWorkspacePage />} />
                         <Route path="/personal-workspace" element={<PersonalWorkspacePage />} />
+                        <Route path="/resources" element={<ResourcesPage />} />
                         <Route path="*" element={<NotFoundPage />} />
                       </Route>
                     </Routes>

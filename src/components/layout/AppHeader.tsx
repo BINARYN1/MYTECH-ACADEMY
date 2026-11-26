@@ -1,31 +1,26 @@
 import React, { useState } from 'react';
-import { useLocation, Link, useNavigate } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { 
   Menu, 
   Search, 
   Flame, 
-  Award, 
-  Target, 
-  Sun, 
-  Moon, 
   Bot, 
-  User, 
+  Brain,
   ChevronDown, 
   Download, 
-  RotateCcw,
-  ShieldCheck,
-  Settings,
-  Sparkles,
-  BookOpenCheck,
-  FolderGit2,
-  LogIn,
-  LogOut,
-  ShieldAlert
+  Settings, 
+  BookOpenCheck, 
+  FolderGit2, 
+  LogIn, 
+  LogOut, 
+  ShieldAlert,
+  Award,
+  Zap
 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { useConfirm, useToast } from '../../context/ModalContext';
+import { useToast } from '../../context/ModalContext';
 import { AuthModal } from '../auth/AuthModal';
 
 interface AppHeaderProps {
@@ -44,11 +39,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenAIModal
 }) => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const { progress, dailyGoal, resetAllProgress } = useProgress();
-  const { theme, toggleTheme } = useTheme();
-  const { user, session, isAdmin, signOut, backendStatus } = useAuth();
-  const confirm = useConfirm();
+  const { progress, dailyGoal } = useProgress();
+  const { theme, toggleTheme, performanceMode, togglePerformanceMode } = useTheme();
+  const { user, session, isAdmin, signOut } = useAuth();
   const showToast = useToast();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -56,266 +49,276 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   const getBreadcrumb = () => {
     const path = location.pathname;
-    if (path === '/') return 'Dashboard';
-    if (path === '/courses') return 'Barcha Kurslar';
-    if (path === '/my-learning') return 'Mening Ta\'limim';
-    if (path === '/tracks') return 'Yo\'nalishlar';
-    if (path.startsWith('/tracks/')) return 'Yo\'nalish Dasturi';
-    if (path.startsWith('/lesson/')) return 'Dars Studiyasi';
-    if (path === '/playground') return 'Amaliy Laboratoriya (IDE)';
-    if (path === '/lab') return '3D Laboratoriya';
-    if (path === '/mentor') return 'AI Shaxsiy Ustoz';
-    if (path === '/portfolio') return 'Loyihalar & Portfolio';
-    if (path === '/progress') return 'Mening Progressim';
-    if (path === '/settings') return 'Tizim Sozlamalari';
-    if (path === '/companions') return '3D Hamrohlar Xonasi';
-    if (path === '/my-room') return 'Shaxsiy 3D Xona';
-    if (path === '/quests') return 'RPG Missiyalar';
-    if (path === '/skill-tree') return 'Bilimlar Daraxti';
-    if (path === '/ai-coach') return 'AI Murabbiy';
-    return 'Sahifa';
+    if (path === '/') return { section: 'Learning', page: 'Command Center' };
+    if (path === '/world') return { section: 'Universe', page: '3D World Map' };
+    if (path === '/world/code-city') return { section: 'Code City', page: 'City Center' };
+    if (path === '/world/code-city/mission/terminal') return { section: 'Code City', page: 'Mission: Restore Terminal' };
+    if (path === '/courses') return { section: 'Learning', page: 'All Courses' };
+    if (path === '/robotics') return { section: 'Robotics', page: 'Robotics Academy' };
+    if (path.startsWith('/robotics/lesson/')) return { section: 'Robotics', page: 'Lesson Studio' };
+    if (path === '/my-learning') return { section: 'Learning', page: 'My Learning' };
+    if (path === '/tracks') return { section: 'Learning', page: 'Learning Tracks' };
+    if (path.startsWith('/tracks/')) return { section: 'Learning', page: 'Track Curriculum' };
+    if (path.startsWith('/lesson/')) return { section: 'Learning', page: 'Interactive Studio' };
+    if (path === '/mentor') return { section: 'AI Universe', page: 'AI Mentor' };
+    if (path === '/ai-coach') return { section: 'AI Universe', page: 'AI Coach' };
+    if (path === '/ai-assistant') return { section: 'AI Universe', page: 'MYTECH Brain' };
+    if (path === '/companions') return { section: 'AI Universe', page: 'AI Companions' };
+    if (path === '/lab') return { section: 'Create', page: '3D Lab' };
+    if (path === '/my-room') return { section: 'Universe Labs', page: 'Personal 3D Room' };
+    if (path === '/character-evolution') return { section: 'Universe Labs', page: 'Character Evolution' };
+    if (path === '/playground') return { section: 'Create', page: 'Playground' };
+    if (path === '/project-lab') return { section: 'Create', page: 'Project Lab' };
+    if (path === '/virtual-lab') return { section: 'Universe Labs', page: 'Virtual IT Lab' };
+    if (path === '/arena') return { section: 'Create', page: 'Code Arena' };
+    if (path === '/code-visualizer') return { section: 'Universe Labs', page: 'Code Visualizer' };
+    if (path === '/workspace') return { section: 'Universe Labs', page: 'Personal Workspace' };
+    if (path === '/portfolio') return { section: 'Create', page: 'Portfolio' };
+    if (path === '/progress') return { section: 'Growth', page: 'Progress' };
+    if (path === '/skill-tree') return { section: 'Growth', page: 'Skill Tree' };
+    if (path === '/quests') return { section: 'Growth', page: 'Quests' };
+    if (path === '/achievements') return { section: 'Growth', page: 'Achievements' };
+    if (path === '/career-roadmap') return { section: 'Growth', page: 'Career Roadmap' };
+    if (path === '/boss-battle') return { section: 'Universe Labs', page: 'Boss Battles' };
+    if (path === '/mylang') return { section: 'Universe Labs', page: 'MYLANG' };
+    if (path === '/intelligence-stats') return { section: 'Universe Labs', page: 'Intelligence Statistics' };
+    if (path === '/settings') return { section: 'Settings', page: 'System Settings' };
+    return { section: 'Universe', page: 'Workspace' };
   };
 
-  const goalPercent = Math.min(100, Math.round((dailyGoal.completedMinutesToday / dailyGoal.targetMinutes) * 100));
+  const breadcrumb = getBreadcrumb();
+  const goalPercent = Math.min(100, Math.round((dailyGoal.completedMinutesToday / (dailyGoal.targetMinutes || 30)) * 100));
 
   const handleExportBackup = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(progress, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute('download', `mytech_academy_backup_${new Date().toISOString().split('T')[0]}.json`);
+    downloadAnchor.setAttribute('download', `mytech_universe_backup_${new Date().toISOString().split('T')[0]}.json`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
     setProfileMenuOpen(false);
+    showToast('Telemetry & Progress Backup (.json) downloaded', 'success');
   };
 
   return (
     <>
-      <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 flex items-center justify-between px-4 sm:px-6 transition-colors">
-        {/* Left: Brand Identity & Active Section */}
-        <div className="flex items-center gap-3.5">
+      <header className="sticky top-0 z-20 h-16 border-b border-[#253148] bg-[#080B12]/95 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 transition-colors">
+        {/* Left: Mobile Toggle, MYTECH Identity & Breadcrumb */}
+        <div className="flex items-center gap-3">
           <button
             onClick={onOpenMobileSidebar}
-            className="md:hidden p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            aria-label="Menyuni ochish"
+            className="md:hidden p-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#111A29] transition-colors"
+            aria-label="Toggle Mobile Menu"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
 
-          <Link to="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-black text-base shadow-sm group-hover:scale-105 transition-transform shrink-0">
-              M
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-sm tracking-tight text-foreground flex items-center gap-1">
-                MYTECH <span className="text-primary font-bold hidden min-[360px]:inline">ACADEMY</span>
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8AB4FF]" />
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs">
+              <span className="text-[#9AA8BD] font-mono text-[11px] hidden sm:inline uppercase tracking-wider">
+                {breadcrumb.section}
               </span>
-              <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline leading-none">
-                Shaxsiy IT Universiteti
+              <span className="text-[#253148] hidden sm:inline font-mono">/</span>
+              <span className="font-semibold text-[#F3F6FC] tracking-tight">
+                {breadcrumb.page}
               </span>
-            </div>
-          </Link>
-
-          <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-border text-xs">
-            <span className="font-semibold text-foreground/90">
-              {getBreadcrumb()}
-            </span>
+            </nav>
           </div>
         </div>
 
-        {/* Center: Search Trigger */}
+        {/* Center: Global Search & Shortcut */}
         <div className="hidden md:flex items-center max-w-sm w-full mx-4">
           <button
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-muted/50 hover:bg-muted text-xs text-muted-foreground border border-border/80 transition-colors"
+            className="w-full flex items-center justify-between px-3.5 py-1.5 rounded-lg bg-[#111A29] hover:bg-[#151E2C] text-xs text-[#9AA8BD] border border-[#253148] transition-colors group"
           >
             <div className="flex items-center gap-2">
-              <Search className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Darslar, mavzular va buyruqlar...</span>
+              <Search className="w-3.5 h-3.5 text-[#9AA8BD] group-hover:text-[#8AB4FF] transition-colors" />
+              <span className="group-hover:text-[#F3F6FC] transition-colors">Search universe commands & lessons...</span>
             </div>
-            <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono bg-background border border-border rounded text-muted-foreground">
+            <kbd className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono bg-[#080B12] border border-[#253148] rounded text-[#9AA8BD]">
               Ctrl K
             </kbd>
           </button>
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {/* Search icon button on mobile */}
+        <div className="flex items-center gap-2.5">
+          {/* Mobile Search Icon */}
           <button
             onClick={onOpenSearch}
-            className="md:hidden p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            title="Qidiruv"
+            className="md:hidden p-2 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#111A29] transition-colors"
+            title="Search"
           >
             <Search className="w-4 h-4" />
           </button>
 
-          {/* Super Admin Direct Link if user is Admin */}
-          {(isAdmin || user.role === 'admin') && (
+          {/* Super Admin Direct Link */}
+          {(isAdmin || user?.role === 'admin') && (
             <Link
               to="/admin"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/30 font-bold text-xs transition"
-              title="Super Admin Dashboard"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/25 text-xs font-semibold transition"
+              title="Super Admin Control Hub"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Admin</span>
+              <span>Admin</span>
             </Link>
           )}
 
-          {/* Streak Badge */}
+          {/* XP Indicator */}
           <div
-            className="hidden min-[420px]:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-muted/60 border border-border text-xs font-mono font-medium text-foreground shrink-0"
-            title={`${progress.dailyStreak} kunlik ketma-ketlik (Streak)`}
+            className="hidden min-[520px]:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111A29] border border-[#253148] text-xs font-mono text-[#F3F6FC] shrink-0"
+            title={`Total Accumulated Experience: ${progress.xp} XP`}
           >
-            <Flame className="w-3.5 h-3.5 text-amber-500 fill-current" />
-            <span>{progress.dailyStreak} <span className="hidden sm:inline">kun</span></span>
+            <Award className="w-3.5 h-3.5 text-[#C7F36B]" />
+            <span className="font-semibold text-[#C7F36B]">{progress.xp}</span>
+            <span className="text-[10px] text-[#9AA8BD]">XP</span>
           </div>
 
-          {/* AI Mentor Trigger */}
+          {/* Streak Indicator */}
+          <div
+            className="hidden min-[420px]:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111A29] border border-[#253148] text-xs font-mono text-[#F3F6FC] shrink-0"
+            title={`${progress.dailyStreak} day learning streak`}
+          >
+            <Flame className="w-3.5 h-3.5 text-amber-400 fill-current" />
+            <span>{progress.dailyStreak} <span className="hidden sm:inline">d</span></span>
+          </div>
+
+          {/* AI Mentor Quick Launcher */}
           <button
             onClick={onOpenAIModal}
-            className="hidden min-[480px]:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 font-semibold text-xs transition-colors shrink-0"
-            title="AI Shaxsiy Ustoz"
+            className="hidden min-[640px]:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#B9A2FF]/10 hover:bg-[#B9A2FF]/20 text-[#B9A2FF] border border-[#B9A2FF]/25 text-xs font-semibold transition-colors shrink-0"
+            title="AI Mentor Studio"
           >
-            <Bot className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">AI Ustoz</span>
+            <Brain className="w-3.5 h-3.5" />
+            <span>AI Mentor</span>
           </button>
 
-          {/* Dark / Light Toggle */}
+          {/* Performance Mode Control (Eco vs High) */}
           <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground border border-border transition-colors"
-            title="Mavzuni almashtirish"
+            onClick={() => {
+              togglePerformanceMode();
+              showToast(performanceMode === 'eco' ? 'High Performance Mode Active (60 FPS)' : 'Eco Power Saving Mode Active', 'info');
+            }}
+            className={`p-1.5 rounded-lg transition-colors border flex items-center gap-1.5 ${
+              performanceMode === 'eco'
+                ? 'bg-[#C7F36B]/10 text-[#C7F36B] border-[#C7F36B]/30'
+                : 'text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#111A29] border-[#253148]'
+            }`}
+            title={performanceMode === 'eco' ? 'Eco Mode Active (Low Power / 3D Optimized). Click to switch to HD 60FPS' : 'Switch to Eco Mode for laptops and weaker GPUs'}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <Zap className="w-3.5 h-3.5" />
+            <span className="text-[10px] font-mono font-bold hidden lg:inline">
+              {performanceMode === 'eco' ? 'ECO' : 'HIGH'}
+            </span>
           </button>
 
-          {/* Auth Button or User Menu */}
-          {!session && user.isGuest ? (
+          {/* User Profile / Auth */}
+          {!session && user?.isGuest ? (
             <button
               onClick={() => setAuthModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition shadow-sm"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#8AB4FF] text-[#080B12] font-semibold text-xs hover:bg-[#8AB4FF]/90 transition shadow-sm"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Kirish</span>
+              <span>Sign In</span>
             </button>
           ) : (
             <div className="relative">
               <button
                 onClick={() => setProfileMenuOpen(prev => !prev)}
-                className="flex items-center gap-1.5 p-1 sm:px-2 sm:py-1 rounded-xl hover:bg-muted border border-transparent hover:border-border transition-colors"
-                title="Talaba Profili & Sozlamalar"
+                className="flex items-center gap-2 p-1 sm:px-2 sm:py-1 rounded-lg hover:bg-[#111A29] transition-colors border border-transparent hover:border-[#253148]"
+                title="Student Profile"
               >
-                <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold text-xs shadow-sm">
-                  {user.name.charAt(0).toUpperCase()}
+                <div className="w-6 h-6 rounded bg-[#8AB4FF] text-[#080B12] flex items-center justify-center font-bold text-xs">
+                  {(user?.name || 'M').charAt(0).toUpperCase()}
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground hidden sm:inline" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#9AA8BD] hidden sm:inline" />
               </button>
 
               {profileMenuOpen && (
                 <div 
-                  className="absolute right-0 mt-2 w-72 bg-card border border-border rounded-2xl shadow-xl p-2.5 z-50 text-xs animate-in fade-in duration-150 space-y-2"
+                  className="absolute right-0 mt-2 w-64 bg-[#0E1420] border border-[#253148] rounded-xl shadow-2xl p-2 z-50 text-xs animate-in fade-in duration-150 space-y-2"
                   onMouseLeave={() => setProfileMenuOpen(false)}
                 >
-                  <div className="p-3 rounded-xl bg-muted/40 border border-border space-y-2">
+                  <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#253148] space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-foreground truncate">{user.name}</span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-semibold">
-                        Lvl {user.level || 1}
+                      <span className="font-semibold text-[#F3F6FC] truncate">{user?.name || 'Student Explorer'}</span>
+                      <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#8AB4FF]/10 text-[#8AB4FF] border border-[#8AB4FF]/25 font-bold">
+                        Lvl {user?.level || 1}
                       </span>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-mono truncate">{user.email}</p>
+                    <p className="text-[10px] text-[#9AA8BD] font-mono truncate">{user?.email || 'guest@mytech.universe'}</p>
 
-                    <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-muted-foreground">Kunlik Maqsad:</span>
-                        <span className="font-bold text-foreground">
-                          {dailyGoal.completedMinutesToday}/{dailyGoal.targetMinutes} m ({goalPercent}%)
-                        </span>
+                    <div className="pt-1.5 space-y-1">
+                      <div className="flex justify-between text-[10px] font-mono text-[#9AA8BD]">
+                        <span>Daily Goal Progress:</span>
+                        <span className="text-[#F3F6FC] font-semibold">{dailyGoal.completedMinutesToday}/{dailyGoal.targetMinutes}m</span>
                       </div>
-                      <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div 
-                          className="h-full bg-emerald-500 rounded-full transition-all duration-300"
-                          style={{ width: `${goalPercent}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground pt-0.5">
-                        <span>To'plangan XP:</span>
-                        <span className="font-bold text-primary">{(user.totalXp || progress.xp).toLocaleString()} XP</span>
+                      <div className="w-full h-1 bg-[#151E2C] rounded-full overflow-hidden">
+                        <div className="h-full bg-[#8AB4FF] rounded-full" style={{ width: `${goalPercent}%` }} />
                       </div>
                     </div>
                   </div>
 
-                  {/* Navigation Links */}
-                  <div className="py-1 space-y-0.5">
-                    {(isAdmin || user.role === 'admin') && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-500 hover:bg-amber-500/10 font-bold transition-colors"
-                      >
-                        <ShieldAlert className="w-4 h-4" />
-                        <span>Super Admin Paneli</span>
-                      </Link>
-                    )}
-
+                  <div className="space-y-0.5">
                     <Link
                       to="/my-learning"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#151E2C] transition-colors"
                     >
-                      <BookOpenCheck className="w-4 h-4 text-primary" />
-                      <span>Mening Ta'limim ({progress.completedLessons.length} dars)</span>
+                      <BookOpenCheck className="w-3.5 h-3.5 text-[#8AB4FF]" />
+                      <span>My Learning ({progress.completedLessons.length} lessons)</span>
                     </Link>
 
                     <Link
                       to="/portfolio"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#151E2C] transition-colors"
                     >
-                      <FolderGit2 className="w-4 h-4 text-cyan-500" />
-                      <span>Mening Loyihalarim ({progress.savedProjects.length})</span>
+                      <FolderGit2 className="w-3.5 h-3.5 text-[#8AB4FF]" />
+                      <span>My Portfolio ({progress.savedProjects.length})</span>
                     </Link>
 
                     <Link
                       to="/progress"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#151E2C] transition-colors"
                     >
-                      <Award className="w-4 h-4 text-amber-500" />
-                      <span>Progress & Yutuqlar</span>
+                      <Award className="w-3.5 h-3.5 text-[#C7F36B]" />
+                      <span>Progress & Badges</span>
                     </Link>
 
                     <button
                       onClick={handleExportBackup}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#151E2C] transition-colors text-left"
                     >
-                      <Download className="w-4 h-4 text-emerald-500" />
-                      <span>Zaxira Nusxani Yuklash (.json)</span>
+                      <Download className="w-3.5 h-3.5 text-[#C7F36B]" />
+                      <span>Export Telemetry Backup (.json)</span>
                     </button>
 
                     <Link
                       to="/settings"
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#151E2C] transition-colors"
                     >
-                      <Settings className="w-4 h-4 text-muted-foreground" />
-                      <span>Tizim Sozlamalari</span>
+                      <Settings className="w-3.5 h-3.5 text-[#9AA8BD]" />
+                      <span>System Settings</span>
                     </Link>
                   </div>
 
-                  {/* Sign Out Button */}
-                  <div className="pt-1 border-t border-border">
+                  <div className="pt-1 border-t border-[#253148]">
                     <button
                       onClick={async () => {
                         await signOut();
                         setProfileMenuOpen(false);
-                        showToast('Tizimdan muvaffaqiyatli chiqildi', 'info');
+                        showToast('Signed out of session', 'info');
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition-colors text-left text-xs font-semibold"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition-colors text-left font-medium"
                     >
                       <LogOut className="w-3.5 h-3.5" />
-                      <span>Tizimdan chiqish</span>
+                      <span>Sign Out</span>
                     </button>
                   </div>
                 </div>

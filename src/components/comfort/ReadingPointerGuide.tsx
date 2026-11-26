@@ -26,12 +26,12 @@ export const ReadingPointerGuide: React.FC = () => {
         height: '36px',
       }}
     >
-      {/* Top subtle border */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
+      {/* Top subtle hairline border */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-primary/40" />
       {/* Soft highlight band */}
-      <div className="w-full h-full bg-cyan-500/5 backdrop-brightness-105" />
-      {/* Bottom subtle border */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
+      <div className="w-full h-full bg-primary/[0.04]" />
+      {/* Bottom subtle hairline border */}
+      <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-primary/40" />
     </div>
   );
 };

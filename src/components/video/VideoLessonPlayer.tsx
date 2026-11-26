@@ -207,7 +207,7 @@ export const VideoLessonPlayer: React.FC<VideoLessonPlayerProps> = ({
   return (
     <div
       ref={containerRef}
-      className="rounded-3xl bg-card border border-border overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 relative group"
+      className="rounded-xl bg-card border border-border overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12 relative group"
       onMouseEnter={() => setShowControls(true)}
     >
       {/* Video Viewport (8 Columns on Desktop) */}
@@ -281,8 +281,8 @@ export const VideoLessonPlayer: React.FC<VideoLessonPlayerProps> = ({
             </div>
           ) : (
             /* HONEST NOTIFICATION WHEN VIDEO IS NOT YET ATTACHED — NO FAKE PLAYBACK */
-            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-4 bg-gradient-to-b from-slate-900 to-slate-950 select-none">
-              <div className="w-16 h-16 rounded-3xl bg-slate-900/90 border border-slate-800 text-slate-400 flex items-center justify-center shadow-inner">
+            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-4 bg-muted/20 select-none">
+              <div className="w-16 h-16 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 flex items-center justify-center shadow-inner">
                 <Film className="w-8 h-8 text-cyan-400/70" />
               </div>
 

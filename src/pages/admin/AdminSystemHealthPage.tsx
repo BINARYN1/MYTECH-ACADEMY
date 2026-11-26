@@ -60,7 +60,7 @@ export const AdminSystemHealthPage: React.FC = () => {
       </div>
 
       {/* Main Overall Status Card */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm flex items-center justify-between">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div
             className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
@@ -102,7 +102,7 @@ export const AdminSystemHealthPage: React.FC = () => {
       {/* Components Health Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Supabase PostgreSQL */}
-        <div className="bg-card border border-border rounded-3xl p-5 shadow-sm space-y-3">
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Database className="w-5 h-5 text-blue-500" />
@@ -125,7 +125,7 @@ export const AdminSystemHealthPage: React.FC = () => {
         </div>
 
         {/* Auth System */}
-        <div className="bg-card border border-border rounded-3xl p-5 shadow-sm space-y-3">
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Shield className="w-5 h-5 text-emerald-500" />
@@ -147,7 +147,7 @@ export const AdminSystemHealthPage: React.FC = () => {
         </div>
 
         {/* AI API Engine */}
-        <div className="bg-card border border-border rounded-3xl p-5 shadow-sm space-y-3">
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Brain className="w-5 h-5 text-rose-500" />
@@ -169,7 +169,7 @@ export const AdminSystemHealthPage: React.FC = () => {
         </div>
 
         {/* WebGL 3D Canvas Engine */}
-        <div className="bg-card border border-border rounded-3xl p-5 shadow-sm space-y-3">
+        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Zap className="w-5 h-5 text-amber-500" />

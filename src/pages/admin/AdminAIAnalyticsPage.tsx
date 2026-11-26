@@ -87,7 +87,7 @@ export const AdminAIAnalyticsPage: React.FC = () => {
       </div>
 
       {/* 7 TA ASOSIY ADMIN SAVOLLARIGA JAVOB KARTALARI */}
-      <div className="bg-gradient-to-r from-card to-muted/40 border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-sm">
         <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
           <HelpCircle className="w-4 h-4 text-primary" />
           <span>Super Admin — Tezkor Savol-Javoblar Paneli</span>
@@ -173,7 +173,7 @@ export const AdminAIAnalyticsPage: React.FC = () => {
         </h3>
 
         {analytics.length === 0 ? (
-          <div className="bg-card border border-border rounded-3xl p-12 text-center text-muted-foreground">
+          <div className="bg-card border border-border rounded-xl p-12 text-center text-muted-foreground">
             <Brain className="w-10 h-10 mx-auto mb-3 opacity-30" />
             <h4 className="font-bold text-foreground">AI Modellari Ma'lumotlari Bo'sh</h4>
             <p className="text-xs mt-1">
@@ -195,7 +195,7 @@ export const AdminAIAnalyticsPage: React.FC = () => {
               return (
                 <div
                   key={tier.code}
-                  className="bg-card border border-border rounded-3xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  className="bg-card border border-border rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
                 >
                   <div>
                     {/* Tier Header */}

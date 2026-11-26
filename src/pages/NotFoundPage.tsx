@@ -23,7 +23,7 @@ export const NotFoundPage: React.FC = () => {
       <div className="max-w-xl w-full text-center space-y-6">
         {/* Visual 404 Badge */}
         <div className="relative inline-block">
-          <div className="text-8xl sm:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-600 tracking-tighter select-none font-mono">
+          <div className="text-8xl sm:text-9xl font-black text-primary tracking-tighter select-none font-mono">
             404
           </div>
           <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold whitespace-nowrap">

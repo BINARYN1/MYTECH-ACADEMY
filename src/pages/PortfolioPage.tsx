@@ -198,7 +198,7 @@ export const PortfolioPage: React.FC = () => {
   return (
     <div className="space-y-8 pb-12 antialiased">
       {/* Header Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="p-6 sm:p-7 rounded-xl bg-card border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary text-xs font-mono font-semibold">
             <FolderGit2 className="w-4 h-4" />
@@ -244,18 +244,18 @@ export const PortfolioPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex items-center justify-between">
+        <div className="p-5 rounded-xl bg-card border border-border shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-mono text-muted-foreground uppercase">Tayyor Loyihalar</span>
-            <div className="text-2xl font-black text-emerald-500 mt-0.5">{completedProjects} ta</div>
+            <div className="text-2xl font-black text-success mt-0.5">{completedProjects} ta</div>
             <span className="text-[11px] text-muted-foreground">100% yakunlangan ishlar</span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-lg bg-success/10 text-success flex items-center justify-center font-bold">
             <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex items-center justify-between">
+        <div className="p-5 rounded-xl bg-card border border-border shadow-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-mono text-muted-foreground uppercase">O'rtacha Progress</span>
             <div className="text-2xl font-black text-amber-500 mt-0.5">{avgProgress}%</div>
@@ -552,7 +552,7 @@ export const PortfolioPage: React.FC = () => {
       {/* Create New Project Modal */}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-lg bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="w-full max-w-lg bg-card border border-border rounded-xl shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-5 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">

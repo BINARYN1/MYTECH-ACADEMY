@@ -185,7 +185,7 @@ export const CompanionVoiceDialog: React.FC<CompanionVoiceDialogProps> = ({
         <div className="flex-1 flex overflow-hidden">
           
           {/* Left: 3D Companion Live Feed */}
-          <div className="w-80 border-r border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900 relative hidden md:flex flex-col">
+          <div className="w-80 border-r border-border bg-card relative hidden md:flex flex-col">
             <div className="flex-1 w-full relative">
               <Companion3DScene
                 companionId={activeCompanionId}
@@ -364,7 +364,7 @@ export const CompanionVoiceDialog: React.FC<CompanionVoiceDialogProps> = ({
                 <button
                   type="submit"
                   disabled={!inputMessage.trim() || isProcessing}
-                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg transition"
+                  className="px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition"
                 >
                   <Send className="w-4 h-4" />
                   <span className="hidden sm:inline">Yuborish</span>

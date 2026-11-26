@@ -42,7 +42,7 @@ export const SmartRevisionPanel: React.FC = () => {
   };
 
   return (
-    <div className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+    <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-6">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

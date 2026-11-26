@@ -107,7 +107,7 @@ export const SkillTreePage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Column: Interactive Visual Tree (8 Cols) */}
-        <div className="lg:col-span-8 p-6 rounded-3xl bg-card border border-border shadow-sm flex flex-col space-y-6">
+        <div className="lg:col-span-8 p-5 rounded-xl bg-card border border-border shadow-sm flex flex-col space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
@@ -230,7 +230,7 @@ export const SkillTreePage: React.FC = () => {
         </div>
 
         {/* Right Column: Node Inspector Drawer (4 Cols) */}
-        <aside className="lg:col-span-4 p-6 rounded-3xl bg-card border border-border shadow-sm flex flex-col space-y-5 h-fit sticky top-24">
+        <aside className="lg:col-span-4 p-5 rounded-xl bg-card border border-border shadow-sm flex flex-col space-y-5 h-fit sticky top-24">
           {activeNode ? (
             <>
               <div>

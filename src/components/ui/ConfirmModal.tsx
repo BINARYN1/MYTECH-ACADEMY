@@ -89,9 +89,9 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       case 'primary':
       default:
         return {
-          iconBg: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20',
+          iconBg: 'bg-primary/10 text-primary border-primary/20',
           defaultIcon: <HelpCircle className="w-6 h-6" />,
-          confirmBtn: 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-cyan-500/30'
+          confirmBtn: 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm'
         };
     }
   };
@@ -108,7 +108,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
     >
-      <div className="relative w-full max-w-md bg-card text-card-foreground border border-border rounded-3xl shadow-2xl overflow-hidden p-6 space-y-5 animate-scale-in">
+      <div className="relative w-full max-w-md bg-card text-card-foreground border border-border rounded-xl shadow-2xl overflow-hidden p-6 space-y-5 animate-scale-in">
         
         {/* Top Close Button */}
         <button

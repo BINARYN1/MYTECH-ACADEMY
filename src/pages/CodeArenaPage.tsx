@@ -177,7 +177,7 @@ export const CodeArenaPage: React.FC = () => {
       {/* Top Banner Card */}
       <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
             <Swords className="w-5 h-5" />
           </div>
           <div>
@@ -276,7 +276,7 @@ export const CodeArenaPage: React.FC = () => {
 
           {/* 1v1 Opponent Live Progress (Only in 1v1 mode) */}
           {activeMode === '1v1' && (
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-red-500/10 via-card to-card border border-red-500/20 space-y-2">
+            <div className="p-4 rounded-xl bg-card border border-rose-500/30 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="flex items-center gap-2 text-rose-400">
                   <Swords className="w-4 h-4" />
@@ -405,7 +405,7 @@ export const CodeArenaPage: React.FC = () => {
                 <button
                   onClick={handleRunCombatTests}
                   disabled={isRunningTests || matchState === 'completed'}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 shadow-md active:scale-95 transition"
+                  className="px-5 py-2.5 rounded-lg bg-success hover:bg-success/90 disabled:opacity-50 text-background text-xs font-bold flex items-center gap-2 shadow-sm active:scale-95 transition"
                 >
                   {isRunningTests ? (
                     <>

@@ -326,7 +326,7 @@ export const ProjectLabPage: React.FC = () => {
       {/* Top Header Card */}
       <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <div>
@@ -384,7 +384,7 @@ export const ProjectLabPage: React.FC = () => {
 
           <button
             onClick={handleRunAICodeReview}
-            className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
+            className="px-3 py-2 rounded-lg bg-ai hover:bg-ai/90 text-background text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
             title="AI Mentor orqali tekshirish"
           >
             <Brain className="w-3.5 h-3.5" />
@@ -393,7 +393,7 @@ export const ProjectLabPage: React.FC = () => {
 
           <button
             onClick={handleAddToPortfolio}
-            className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
+            className="px-3 py-2 rounded-lg bg-success hover:bg-success/90 text-background text-xs font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95"
             title="Shaxsiy Portfolio'ga saqlash"
           >
             <FolderGit2 className="w-3.5 h-3.5" />

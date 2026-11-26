@@ -252,7 +252,7 @@ export const Character3DViewer: React.FC<Character3DViewerProps> = ({
   customColors
 }) => {
   return (
-    <div className="relative w-full h-[360px] sm:h-[450px] rounded-2xl overflow-hidden bg-gradient-to-b from-card via-background to-black border border-border shadow-2xl select-none">
+    <div className="relative w-full h-[360px] sm:h-[450px] rounded-xl overflow-hidden bg-card border border-border shadow-sm select-none">
       <Canvas camera={{ position: [0, 0.8, 4.2], fov: 45 }}>
         <ambientLight intensity={0.7} />
         <directionalLight position={[4, 6, 4]} intensity={1.5} castShadow />

@@ -56,10 +56,8 @@ export const LoginPage: React.FC = () => {
   const currentError = localError || authError;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative w-full max-w-md bg-card border border-border rounded-3xl p-8 sm:p-10 shadow-2xl backdrop-blur-xl">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center p-4 relative select-none">
+      <div className="relative w-full max-w-md bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm">
         <div className="text-center mb-6">
           <Link to="/" className="inline-flex items-center gap-2 mb-3">
             <div className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center font-black text-lg shadow-md">

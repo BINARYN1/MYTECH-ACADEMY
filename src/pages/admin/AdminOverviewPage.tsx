@@ -152,7 +152,7 @@ export const AdminOverviewPage: React.FC = () => {
       )}
 
       {/* Quick Action: 5-Tier AI Management */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-primary/10 via-purple-500/10 to-transparent border border-primary/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-xl bg-card border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-md shrink-0">
             <Cpu className="w-5 h-5" />
@@ -205,7 +205,7 @@ export const AdminOverviewPage: React.FC = () => {
       </div>
 
       {/* 7-Day Activity & AI Query Dynamic Chart */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
             <h3 className="text-base font-bold text-foreground">

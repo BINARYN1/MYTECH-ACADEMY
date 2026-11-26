@@ -172,7 +172,7 @@ export const AdminAIShowcasePage: React.FC = () => {
             return (
               <div
                 key={model.id}
-                className="group relative bg-card border border-border rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                className="group relative bg-card border border-border rounded-xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden"
                 style={{
                   borderColor: `${model.accentColor}30`
                 }}
@@ -297,7 +297,7 @@ export const AdminAIShowcasePage: React.FC = () => {
       {/* 2. SIDE-BY-SIDE TECHNICAL COMPARISON TABLE                          */}
       {/* =================================================================== */}
       {activeTab === 'compare' && (
-        <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
           <div className="p-6 border-b border-border">
             <h3 className="text-base font-bold text-foreground">
               MYTECH AI Modellari Texnik Taqqoslash Matritsasi
@@ -447,7 +447,7 @@ export const AdminAIShowcasePage: React.FC = () => {
       {selectedModel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] bg-card border rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+            className="relative w-full max-w-4xl max-h-[90vh] bg-card border rounded-xl shadow-2xl flex flex-col overflow-hidden"
             style={{ borderColor: `${selectedModel.accentColor}50` }}
             onClick={(e) => e.stopPropagation()}
           >

@@ -277,7 +277,7 @@ export const Boss3DArena: React.FC<Boss3DArenaProps> = ({ boss, battleState }) =
   const playerHpPercentage = Math.max(0, Math.min(100, (battleState.playerHp / battleState.maxPlayerHp) * 100));
 
   return (
-    <div className="relative w-full h-[320px] sm:h-[400px] rounded-2xl overflow-hidden bg-gradient-to-b from-card via-background to-black border border-border shadow-2xl select-none">
+    <div className="relative w-full h-[320px] sm:h-[400px] rounded-xl overflow-hidden bg-card border border-border shadow-sm select-none">
       {/* 3D Canvas */}
       <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
         <ambientLight intensity={0.6} />
@@ -338,7 +338,7 @@ export const Boss3DArena: React.FC<Boss3DArenaProps> = ({ boss, battleState }) =
         {/* Boss HP Bar */}
         <div className="w-full h-3 bg-gray-900/80 rounded-full overflow-hidden border border-white/10 p-[1px] shadow-inner">
           <div
-            className="h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 shadow-lg"
+            className="h-full rounded-full transition-all duration-500 ease-out bg-destructive"
             style={{ width: `${hpPercentage}%` }}
           />
         </div>
@@ -352,7 +352,7 @@ export const Boss3DArena: React.FC<Boss3DArenaProps> = ({ boss, battleState }) =
             <div className="text-[10px] text-gray-400 font-mono">Qalqon Holati</div>
             <div className="w-32 sm:w-44 h-2 bg-gray-900 rounded-full overflow-hidden border border-white/10 mt-0.5">
               <div
-                className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-cyan-500 to-blue-500"
+                className="h-full rounded-full transition-all duration-300 bg-primary"
                 style={{ width: `${playerHpPercentage}%` }}
               />
             </div>

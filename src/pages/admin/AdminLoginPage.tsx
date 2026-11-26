@@ -89,12 +89,9 @@ export const AdminLoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      {/* Cybernetic ambient background lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-amber-500/10 via-primary/10 to-transparent rounded-full blur-3xl pointer-events-none" />
-
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
       {/* Main Login Card */}
-      <div className="relative w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl backdrop-blur-xl">
+      <div className="relative w-full max-w-md bg-card border border-border rounded-xl p-6 sm:p-8 shadow-lg">
         
         {/* Brand & Security Badge */}
         <div className="text-center mb-8">
@@ -189,7 +186,7 @@ export const AdminLoginPage: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-4 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-amber-500/20 disabled:opacity-50"
+            className="w-full mt-4 py-2.5 px-4 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 hover:bg-amber-400 active:scale-[0.98] transition shadow-sm disabled:opacity-50"
           >
             {isLoading ? (
               <>

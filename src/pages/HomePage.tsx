@@ -1,511 +1,829 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { 
-  ArrowRight, 
-  Sparkles, 
-  Zap, 
+  Play, 
   Code2, 
-  BookOpen, 
+  BookOpenCheck, 
+  Compass, 
   CheckCircle2, 
   Clock, 
   Flame, 
   Award, 
   TrendingUp, 
   Target, 
-  FolderGit2, 
   Bot, 
   ChevronRight, 
-  Play, 
-  Compass,
+  FolderGit2, 
+  Terminal, 
+  ArrowRight,
+  ShieldCheck,
+  Brain,
   Layers,
-  Circle,
-  ExternalLink
+  Sparkles,
+  Cpu,
+  RotateCcw,
+  AlertTriangle,
+  GitBranch,
+  Zap,
+  Box,
+  Globe
 } from 'lucide-react';
 import { TRACKS } from '../data/tracksData';
 import { useProgress } from '../context/ProgressContext';
 import { useAuth } from '../context/AuthContext';
-import { TechCanvas } from '../components/3d/TechCanvas';
-import { Frontend3DScene } from '../components/3d/Frontend3D';
+import { useRPG } from '../context/RPGContext';
+import { getDueRevisions } from '../services/spacedRepetitionService';
+import { AdaptiveRecommendationService } from '../services/adaptiveRecommendationService';
 import { AIAssistantModal } from '../components/ai/AIAssistantModal';
+import { 
+  Button, 
+  Card, 
+  CardHeader, 
+  CardTitle, 
+  CardDescription, 
+  CardContent, 
+  Badge, 
+  ProgressBar, 
+  StatCard, 
+  EmptyState 
+} from '../components/ui';
 
 export const HomePage: React.FC = () => {
-  const { progress, dailyGoal } = useProgress();
+  const { progress, dailyGoal, isLessonCompleted } = useProgress();
   const { user } = useAuth();
+  const { userLevel, quests } = useRPG();
   const [aiModalOpen, setAiModalOpen] = useState(false);
 
-  // 1. Compute ongoing / continue learning lesson
-  let ongoingLesson: any = null;
-  let ongoingTrack: any = null;
+  // Compute Adaptive Learning Recommendation Profile
+  const adaptiveProfile = useMemo(() => AdaptiveRecommendationService.analyzeAndRecommend(progress), [progress]);
 
-  // If user completed some lessons, recommend next, else first lesson of Frontend
-  const lastCompletedId = progress.completedLessons[progress.completedLessons.length - 1];
-  
-  for (const track of TRACKS) {
-    for (const lvl of Object.keys(track.levels) as any[]) {
-      const modules = track.levels[lvl as keyof typeof track.levels];
-      for (const mod of modules) {
-        for (const l of mod.lessons) {
-          if (!progress.completedLessons.includes(l.id) && !ongoingLesson) {
-            ongoingLesson = l;
-            ongoingTrack = track;
-            break;
-          }
-        }
-        if (ongoingLesson) break;
-      }
-      if (ongoingLesson) break;
+  // 1. Flatten all available lessons across all tracks to calculate authentic totals
+  const allCurriculumLessons = useMemo(() => {
+    const list: Array<{
+      lesson: any;
+      track: typeof TRACKS[0];
+      level: string;
+      moduleTitle: string;
+    }> = [];
+
+    TRACKS.forEach(track => {
+      Object.entries(track.levels).forEach(([lvl, modules]) => {
+        modules.forEach(mod => {
+          mod.lessons.forEach(l => {
+            list.push({
+              lesson: l,
+              track,
+              level: lvl,
+              moduleTitle: mod.title
+            });
+          });
+        });
+      });
+    });
+    return list;
+  }, []);
+
+  const totalCurriculumLessons = allCurriculumLessons.length;
+  const completedLessonsCount = progress.completedLessons.length;
+  const overallProgressPercent = totalCurriculumLessons > 0
+    ? Math.min(100, Math.round((completedLessonsCount / totalCurriculumLessons) * 100))
+    : 0;
+
+  // 2. Identify the prominent "Continue Learning" target based on actual progress
+  const currentLearningTarget = useMemo(() => {
+    // Check user's preferred track first
+    const preferredTrackId = progress.enrolledTracks?.[0] || 'frontend';
+    const preferredLessons = allCurriculumLessons.filter(i => i.track.id === preferredTrackId);
+    
+    // Find first uncompleted in preferred track
+    const nextInPreferred = preferredLessons.find(
+      item => !progress.completedLessons.includes(item.lesson.id)
+    );
+
+    if (nextInPreferred) {
+      return {
+        lesson: nextInPreferred.lesson,
+        track: nextInPreferred.track,
+        level: nextInPreferred.level,
+        moduleTitle: nextInPreferred.moduleTitle,
+        isStarted: completedLessonsCount > 0
+      };
     }
-    if (ongoingLesson) break;
-  }
 
-  // Fallback if all or none
-  if (!ongoingLesson) {
-    ongoingTrack = TRACKS[0];
-    ongoingLesson = TRACKS[0].levels.Beginner[0].lessons[0];
-  }
+    // Otherwise find first uncompleted anywhere
+    const nextUnfinished = allCurriculumLessons.find(
+      item => !progress.completedLessons.includes(item.lesson.id)
+    );
 
-  // 2. Enrolled / Active tracks
-  const enrolledTrackIds = progress.enrolledTracks || ['frontend', 'backend', 'ai-ml', 'robotics'];
-  const activeTracks = TRACKS.filter(t => enrolledTrackIds.includes(t.id));
+    if (nextUnfinished) {
+      return {
+        lesson: nextUnfinished.lesson,
+        track: nextUnfinished.track,
+        level: nextUnfinished.level,
+        moduleTitle: nextUnfinished.moduleTitle,
+        isStarted: completedLessonsCount > 0
+      };
+    }
 
-  // 3. Overall Progress metrics
-  const totalAvailableLessons = TRACKS.reduce((acc, t) => acc + t.totalLessons, 0);
-  const completedCount = progress.completedLessons.length;
-  const progressPercent = Math.min(100, Math.round((completedCount / (totalAvailableLessons || 60)) * 100));
+    // Fallback if all finished or initial state
+    const firstItem = allCurriculumLessons[0];
+    return {
+      lesson: firstItem.lesson,
+      track: firstItem.track,
+      level: firstItem.level,
+      moduleTitle: firstItem.moduleTitle,
+      isStarted: false
+    };
+  }, [allCurriculumLessons, progress.completedLessons, completedLessonsCount, progress.enrolledTracks]);
+
+  // 3. Active Learning Tracks with REAL progress calculations
+  const enrolledTrackIds = progress.enrolledTracks && progress.enrolledTracks.length > 0
+    ? progress.enrolledTracks
+    : ['frontend', 'backend', 'python', 'ai-ml'];
+
+  const activeTracksData = useMemo(() => {
+    return TRACKS.filter(t => enrolledTrackIds.includes(t.id)).map(track => {
+      const trackLessons: any[] = [];
+      Object.values(track.levels).forEach(modules => {
+        modules.forEach(mod => {
+          mod.lessons.forEach(l => trackLessons.push(l));
+        });
+      });
+
+      const trackTotal = trackLessons.length;
+      const trackCompleted = trackLessons.filter(l => progress.completedLessons.includes(l.id)).length;
+      const percent = trackTotal > 0 ? Math.round((trackCompleted / trackTotal) * 100) : 0;
+
+      return {
+        track,
+        total: trackTotal,
+        completed: trackCompleted,
+        percent
+      };
+    });
+  }, [enrolledTrackIds, progress.completedLessons]);
 
   // 4. Daily Goal calculations
-  const goalPercent = Math.min(100, Math.round((dailyGoal.completedMinutesToday / dailyGoal.targetMinutes) * 100));
+  const targetMinutes = dailyGoal.targetMinutes || 30;
+  const completedMinutes = dailyGoal.completedMinutesToday || 0;
+  const goalPercent = Math.min(100, Math.round((completedMinutes / targetMinutes) * 100));
 
-  // 5. Recommended next lessons
-  const recommendedLessons: any[] = [];
-  TRACKS.slice(0, 4).forEach(t => {
-    const uncompleted = t.levels.Beginner[0]?.lessons.find(l => !progress.completedLessons.includes(l.id));
-    if (uncompleted) {
-      recommendedLessons.push({ lesson: uncompleted, track: t });
-    }
-  });
+  // 5. Spaced repetition and weak points
+  const dueRevisions = useMemo(() => getDueRevisions(progress), [progress]);
+  const detectedWeaknesses = progress.detectedWeaknesses || [];
 
-  // 6. Recent activity items
-  const recentActivities = [
-    {
-      title: 'Dars yakunlandi',
-      detail: 'HTML5 Semantik Tuzilishi va Zamonaviy Web Arxitekturasi',
-      time: 'Bugun',
-      icon: CheckCircle2,
-      color: 'text-emerald-500 bg-emerald-500/10'
-    },
-    {
-      title: 'XP to\'plandi',
-      detail: '+50 XP o\'quv harakati uchun berildi',
-      time: 'Bugun',
-      icon: Award,
-      color: 'text-cyan-500 bg-cyan-500/10'
-    },
-    {
-      title: 'Streak saqlandi',
-      detail: `${progress.dailyStreak} kunlik ketma-ketlik muvaffaqiyatli davom etmoqda`,
-      time: 'Bugun',
-      icon: Flame,
-      color: 'text-amber-500 bg-amber-500/10'
+  // 6. Derive REAL activity feed dynamically from actual user actions
+  const realActivities = useMemo(() => {
+    const list: Array<{
+      id: string;
+      title: string;
+      detail: string;
+      date: string;
+      icon: any;
+      type: 'lesson' | 'project' | 'quiz' | 'exam';
+    }> = [];
+
+    // From completed lessons
+    progress.completedLessons.forEach((lessonId, idx) => {
+      const found = allCurriculumLessons.find(c => c.lesson.id === lessonId);
+      if (found) {
+        list.push({
+          id: `lesson-${lessonId}-${idx}`,
+          title: 'Dars yakunlandi',
+          detail: `${found.track.uzName}: "${found.lesson.title}"`,
+          date: progress.lastStudyDate || 'Bugun',
+          icon: CheckCircle2,
+          type: 'lesson'
+        });
+      }
+    });
+
+    // From saved projects
+    (progress.savedProjects || []).forEach(proj => {
+      list.push({
+        id: proj.id,
+        title: 'Loyiha saqlandi',
+        detail: `"${proj.title}" (${proj.language.toUpperCase()})`,
+        date: proj.createdAt ? new Date(proj.createdAt).toLocaleDateString() : 'Yaqinda',
+        icon: FolderGit2,
+        type: 'project'
+      });
+    });
+
+    // From module exams
+    if (progress.moduleExamResults) {
+      Object.entries(progress.moduleExamResults).forEach(([examId, submission]) => {
+        list.push({
+          id: examId,
+          title: 'Modul imtihoni',
+          detail: `Natija: ${submission.score}% ${submission.passed ? '(Muvaffaqiyatli)' : '(Qayta topshirish)'}`,
+          date: submission.completedAt ? new Date(submission.completedAt).toLocaleDateString() : 'Yaqinda',
+          icon: Award,
+          type: 'exam'
+        });
+      });
     }
-  ];
+
+    return list.slice(0, 5);
+  }, [progress, allCurriculumLessons]);
+
+  // 7. Recommended next lessons across active tracks
+  const recommendedNextLessons = useMemo(() => {
+    const results: Array<{
+      lesson: any;
+      track: typeof TRACKS[0];
+      level: string;
+    }> = [];
+
+    activeTracksData.forEach(({ track }) => {
+      for (const [lvl, modules] of Object.entries(track.levels)) {
+        for (const mod of modules) {
+          const uncompleted = mod.lessons.find(l => !progress.completedLessons.includes(l.id));
+          if (uncompleted) {
+            results.push({ lesson: uncompleted, track, level: lvl });
+            return;
+          }
+        }
+      }
+    });
+
+    return results.slice(0, 3);
+  }, [activeTracksData, progress.completedLessons]);
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* Top Welcome Banner */}
-      <div className="relative overflow-hidden p-6 sm:p-8 rounded-2xl bg-card border border-border shadow-sm">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-mono font-semibold">
-              <Zap className="w-3.5 h-3.5" />
-              <span>MYTECH ACADEMY — SHAXSIY IT UNIVERSITETI</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight">
-              Xush kelibsiz, {user.isGuest ? "Bo'lajak Muhandis" : user.name}! 🚀
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Bugungi o'quv rejangiz bo'yicha darslarni davom ettiring, amaliy laboratoriyada kod yozing va yangi yutuqlarga erishing.
-            </p>
+    <div className="space-y-6 pb-12">
+      {/* 1. PERSONALIZED WELCOME & STATUS COCKPIT */}
+      <div className="p-6 sm:p-7 rounded-xl bg-card border border-border flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="space-y-2.5 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-xs font-mono font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+            <span>MYTECH ACADEMY</span>
+            <span className="text-muted-foreground">•</span>
+            <span>FUTURISTIC UNIVERSE</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {user.role === 'admin' && (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-md transition-all active:scale-95"
-              >
-                <Sparkles className="w-4 h-4 fill-current" />
-                <span>Super Admin Paneli</span>
-              </Link>
-            )}
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Xush kelibsiz, {user?.name || "Bo'lajak Muhandis"}
+          </h1>
 
-            <Link
-              to={`/lesson/${ongoingLesson.id}`}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-md transition-all active:scale-95"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              <span>Darsni Davom Ettirish</span>
-            </Link>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Haqiqiy IT loyihalari, 3D laboratoriyalar, interaktiv sinf ishlari va sun'iy intellekt murabbiyi bilan professional mahoratingizni rivojlantiring.
+          </p>
 
-            <Link
-              to="/playground"
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs border border-border transition-all"
-            >
-              <Code2 className="w-4 h-4 text-emerald-500" />
-              <span>IDE Qumdoni</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* 4 Stat Metric Cards (Row 1) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Ongoing Lesson */}
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-muted-foreground uppercase">Hozirgi Dars</span>
-            <span className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold">
-              <BookOpen className="w-4 h-4" />
+          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-mono text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-foreground">
+              <Zap className="w-3.5 h-3.5 text-success" />
+              <span>Daraja {userLevel || 1}</span>
+            </span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1.5 text-foreground">
+              <Flame className="w-3.5 h-3.5 text-amber-500" />
+              <span>{progress.dailyStreak} kunlik ketma-ketlik</span>
+            </span>
+            <span>•</span>
+            <span className="text-success font-semibold">
+              {progress.xp.toLocaleString()} XP
             </span>
           </div>
-          <div>
-            <div className="text-xs font-mono text-primary font-semibold">{ongoingTrack.uzName}</div>
-            <div className="text-sm font-bold text-foreground truncate mt-0.5">{ongoingLesson.title}</div>
-          </div>
-          <Link
-            to={`/lesson/${ongoingLesson.id}`}
-            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 pt-1"
-          >
-            <span>Davom ettirish</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start md:self-auto">
+          <Link to="/world">
+            <Button variant="outline" size="md" icon={<Globe className="w-3.5 h-3.5 text-[#8AB4FF]" />}>
+              3D Virtual Dunyo
+            </Button>
+          </Link>
+          <Link to={`/lesson/${currentLearningTarget.lesson.id}`}>
+            <Button variant="primary" size="md" icon={<Play className="w-3.5 h-3.5 fill-current" />}>
+              Darsni Davom Ettirish
+            </Button>
+          </Link>
+          <Link to="/playground">
+            <Button variant="outline" size="md" icon={<Code2 className="w-3.5 h-3.5" />}>
+              VS Code Studio
+            </Button>
           </Link>
         </div>
-
-        {/* Metric 2: Overall Progress */}
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-muted-foreground uppercase">Umumiy Progress</span>
-            <span className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-              <TrendingUp className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-foreground">{completedCount} <span className="text-xs text-muted-foreground font-normal">/ {totalAvailableLessons || 60} dars</span></div>
-            <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
-              <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-700"
-                style={{ width: `${Math.max(5, progressPercent)}%` }}
-              />
-            </div>
-          </div>
-          <span className="text-[11px] font-mono text-muted-foreground">
-            {progressPercent}% yakunlangan
-          </span>
-        </div>
-
-        {/* Metric 3: Daily Target Timer */}
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-muted-foreground uppercase">Kunlik Maqsad</span>
-            <span className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
-              <Target className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-foreground">
-              {dailyGoal.completedMinutesToday} <span className="text-xs text-muted-foreground font-normal">/ {dailyGoal.targetMinutes} daqiqa</span>
-            </div>
-            <div className="w-full h-2 bg-muted rounded-full overflow-hidden mt-2">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-700"
-                style={{ width: `${goalPercent}%` }}
-              />
-            </div>
-          </div>
-          <span className="text-[11px] font-mono text-muted-foreground">
-            Bugungi reja: {goalPercent}% bajarildi
-          </span>
-        </div>
-
-        {/* Metric 4: Total XP & Streak */}
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-muted-foreground uppercase">Tajriba & Streak</span>
-            <span className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
-              <Flame className="w-4 h-4 fill-current" />
-            </span>
-          </div>
-          <div>
-            <div className="text-2xl font-black text-foreground">{progress.xp} <span className="text-xs text-muted-foreground font-normal">XP</span></div>
-            <div className="text-xs text-muted-foreground font-mono mt-1 flex items-center gap-1.5">
-              <span className="text-amber-500 font-bold">🔥 {progress.dailyStreak} kun</span>
-              <span>ketma-ketlik faol</span>
-            </div>
-          </div>
-          <span className="text-[11px] font-mono text-muted-foreground">
-            Barcha ta'lim mutlaqo bepul
-          </span>
-        </div>
       </div>
 
-      {/* Main Grid: Left 8 cols, Right 4 cols */}
+      {/* ADAPTIVE LEARNING INTELLIGENCE COCKPIT */}
+      <Card className="p-5 bg-[#111A29] border-[#253148] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#8AB4FF]/10 text-[#8AB4FF] flex items-center justify-center font-bold">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#8AB4FF]">
+                  AI ADAPTIV O'QUV TAVSIYASI
+                </span>
+                <Badge variant="cyan" size="sm">
+                  {adaptiveProfile.currentFocusUz}
+                </Badge>
+              </div>
+              <p className="text-xs text-[#9AA8BD] mt-0.5">
+                Bilim darajangiz va amaliyot natijalaringiz asosida shakllantirilgan tavsiya.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono text-[#9AA8BD]">Akademik Tayyorgarlik:</span>
+            <span className="text-xs font-mono font-bold text-[#C7F36B]">{adaptiveProfile.masteryPercentage}%</span>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#080B12] border border-[#253148] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Badge variant={adaptiveProfile.primaryRecommendation.priority === 'high' ? 'warning' : 'primary'} size="sm">
+                ASOSIY VAZIFA
+              </Badge>
+              <span className="text-sm font-bold text-[#F3F6FC]">
+                {adaptiveProfile.primaryRecommendation.titleUz}
+              </span>
+              <span className="text-xs font-mono text-[#C7F36B] font-semibold">
+                +{adaptiveProfile.primaryRecommendation.xpReward} XP
+              </span>
+            </div>
+            <p className="text-xs text-[#9AA8BD]">
+              {adaptiveProfile.primaryRecommendation.descriptionUz}
+            </p>
+            <span className="text-[11px] font-mono text-[#8AB4FF] block">
+              💡 {adaptiveProfile.primaryRecommendation.reasonUz} ({adaptiveProfile.primaryRecommendation.estimatedMinutes} daqiqa)
+            </span>
+          </div>
+
+          <Link to={adaptiveProfile.primaryRecommendation.actionUrl} className="shrink-0">
+            <Button variant="primary" size="md" icon={<ArrowRight className="w-4 h-4" />}>
+              {adaptiveProfile.primaryRecommendation.actionLabelUz}
+            </Button>
+          </Link>
+        </div>
+      </Card>
+
+      {/* 2. CONTINUE LEARNING — THE MOST PROMINENT HERO SECTION */}
+      <Card className="p-6 border-primary/30 relative overflow-hidden bg-card">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3.5 max-w-2xl">
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge variant="cyan" size="sm">
+                CONTINUE LEARNING
+              </Badge>
+              <span className="text-xs font-mono text-foreground font-semibold">
+                {currentLearningTarget.track.uzName}
+              </span>
+              <span className="text-muted-foreground text-xs">•</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                {currentLearningTarget.level}
+              </span>
+              <span className="text-muted-foreground text-xs">•</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                {currentLearningTarget.moduleTitle}
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
+                {currentLearningTarget.lesson.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
+                {currentLearningTarget.lesson.summary || 
+                  'Chuqur nazariya, qatorma-qator kod tahlili, 6 ta interaktiv sinf mashqi va 5 ta amaliy uy vazifasi.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-muted-foreground pt-1">
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                <span>{currentLearningTarget.lesson.durationMinutes || 25} daqiqa</span>
+              </span>
+              <span>•</span>
+              <span className="flex items-center gap-1.5 text-success font-semibold">
+                <Award className="w-3.5 h-3.5 text-success" />
+                <span>+50 XP mukofot</span>
+              </span>
+              <span>•</span>
+              <span className="text-muted-foreground">
+                Status: {currentLearningTarget.isStarted ? "Jarayonda" : "Yangi dars"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4 shrink-0">
+            <div className="text-left lg:text-right font-mono">
+              <span className="text-[11px] text-muted-foreground block">Akademik o'zlashtirish:</span>
+              <span className="text-sm font-bold text-foreground">
+                {completedLessonsCount} / {totalCurriculumLessons} dars ({overallProgressPercent}%)
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Link to={`/tracks/${currentLearningTarget.track.id}`} className="w-full sm:w-auto">
+                <Button variant="outline" size="md">
+                  Syllabus
+                </Button>
+              </Link>
+              <Link to={`/lesson/${currentLearningTarget.lesson.id}`} className="w-full sm:w-auto">
+                <Button variant="primary" size="md" icon={<Play className="w-4 h-4 fill-current" />}>
+                  Darsga Kirish
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* 3. CURRENT LEARNING PROGRESS METRICS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Umumiy O'zlashtirish"
+          value={`${overallProgressPercent}%`}
+          subtitle={`${completedLessonsCount} / ${totalCurriculumLessons} dars yakunlangan`}
+          icon={TrendingUp}
+          trend={{ value: `${completedLessonsCount} ta dars o'rganildi`, isPositive: true }}
+        />
+        <StatCard
+          title="Kunlik Maqsad"
+          value={`${completedMinutes} m`}
+          subtitle={`Reja: ${targetMinutes} daqiqa (${goalPercent}%)`}
+          icon={Target}
+          trend={{ value: goalPercent >= 100 ? "Bugungi norma bajarildi!" : `${Math.max(1, targetMinutes - completedMinutes)} daqiqa qoldi` }}
+        />
+        <StatCard
+          title="O'quv Ketma-Ketligi"
+          value={`${progress.dailyStreak} kun`}
+          subtitle="Doimiy o'rganish faol"
+          icon={Flame}
+          trend={{ value: "Streak xavfsiz holatda", isPositive: true }}
+        />
+        <StatCard
+          title="Yig'ilgan Tajriba (XP)"
+          value={`${progress.xp.toLocaleString()}`}
+          subtitle={`${progress.savedProjects?.length || 0} ta saqlangan loyiha`}
+          icon={Award}
+          trend={{ value: "Muhandislik darajasi " + (userLevel || 1), isPositive: true }}
+        />
+      </div>
+
+      {/* 4. UNIVERSE SHORTCUTS GRID */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <Link
+          to="/mentor"
+          className="p-4 rounded-xl bg-card border border-border hover:border-[#B9A2FF]/50 transition-all flex items-start gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-[#B9A2FF]/10 text-[#B9A2FF] flex items-center justify-center shrink-0">
+            <Brain className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-mono font-bold text-[#B9A2FF] uppercase">AI Mentor</div>
+            <div className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-[#B9A2FF] transition-colors truncate">
+              Shaxsiy AI Ustoz
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+              5 ta pedagogik rejim va kod tahlili
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/lab"
+          className="p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all flex items-start gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Box className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-mono font-bold text-primary uppercase">3D Lab</div>
+            <div className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+              Texnologiya Showroom
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+              7 ta interaktiv WebGL simulyatsiyasi
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/playground"
+          className="p-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-all flex items-start gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Terminal className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-mono font-bold text-primary uppercase">Playground</div>
+            <div className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+              VS Code Studio
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+              Multi-til kompilyator & WASM terminal
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          to="/project-lab"
+          className="p-4 rounded-xl bg-card border border-border hover:border-success/50 transition-all flex items-start gap-3.5 group"
+        >
+          <div className="w-10 h-10 rounded-lg bg-success/10 text-success flex items-center justify-center shrink-0">
+            <FolderGit2 className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-mono font-bold text-success uppercase">Projects</div>
+            <div className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-success transition-colors truncate">
+              Loyiha Laboratoriyasi
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+              Portfoliobop haqiqiy amaliy loyihalar
+            </p>
+          </div>
+        </Link>
+      </div>
+
+      {/* 5. MAIN TWO-COLUMN WORKSPACE: 8 COLS & 4 COLS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column (8 cols): Enrolled Tracks, Recommended Lessons, Projects */}
-        <div className="lg:col-span-8 space-y-8">
-          {/* Section: O'rganilayotgan Yo'nalishlar */}
-          <div className="space-y-4">
+        {/* Left Column (8 cols): Learning Paths, Spaced Revision, Recommended Lessons */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Active Learning Paths */}
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-foreground">
-                  O'rganilayotgan Yo'nalishlar
-                </h2>
+                <h3 className="text-sm font-bold text-foreground tracking-tight">
+                  O'rganilayotgan IT Yo'nalishlari
+                </h3>
                 <p className="text-xs text-muted-foreground">
-                  Siz tanlagan asosiy IT yo'nalishlari va ulardagi rivojlanish
+                  Tanlangan ixtisosliklar va ulardagi real dars o'zlashtirish ko'rsatkichlari
                 </p>
               </div>
-              <Link
-                to="/tracks"
-                className="text-xs font-semibold text-cyan-500 hover:underline flex items-center gap-1"
-              >
-                <span>Barchasi (12 ta)</span>
+              <Link to="/tracks" className="text-xs font-mono text-primary hover:underline flex items-center gap-1">
+                <span>Barcha yo'nalishlar (13)</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {activeTracks.map(track => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {activeTracksData.map(({ track, total, completed, percent }) => (
                 <Link
                   key={track.id}
                   to={`/tracks/${track.id}`}
-                  className="p-5 rounded-2xl bg-card border border-border/80 hover:border-primary/50 shadow-sm hover:shadow-md transition-all group flex flex-col justify-between"
+                  className="p-4 rounded-xl bg-card border border-border hover:border-primary/40 transition-all flex flex-col justify-between space-y-3 group"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span
-                        className="text-[10px] font-mono px-2 py-0.5 rounded-full font-bold border"
-                        style={{
-                          color: track.accentColor,
-                          backgroundColor: `${track.accentColor}15`,
-                          borderColor: `${track.accentColor}30`
-                        }}
-                      >
+                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-muted text-foreground border border-border">
                         {track.badge}
                       </span>
-                      <span className="text-[10px] font-mono text-muted-foreground">
-                        5 Daraja
+                      <span className="text-xs font-mono text-muted-foreground font-semibold">
+                        {percent}%
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
                       {track.uzName}
-                    </h3>
+                    </h4>
                     <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                       {track.shortDesc}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-border mt-3 flex items-center justify-between text-xs font-mono">
-                    <span className="text-muted-foreground text-[11px]">
-                      {track.techStack.slice(0, 3).join(', ')}
-                    </span>
-                    <span className="text-primary font-bold group-hover:translate-x-0.5 transition-transform">
-                      Kirish &rarr;
-                    </span>
+                  <div className="space-y-2 pt-2 border-t border-border">
+                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all duration-500"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                      <span>{completed} / {total} dars</span>
+                      <span className="text-foreground group-hover:text-primary font-semibold flex items-center gap-1">
+                        Kirish <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Section: Tavsiya Etilgan Keyingi Darslar */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
+          {/* Spaced Repetition & Weakness Detector Dual Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Card className="p-4 flex flex-col justify-between space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono font-bold uppercase text-primary flex items-center gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>ORALIQ TAKRORLASH</span>
+                </span>
+                <Badge variant="cyan" size="sm">
+                  {dueRevisions.length} ta dars
+                </Badge>
+              </div>
+
               <div>
-                <h2 className="text-lg font-bold text-foreground">
-                  Tavsiya Etilgan Keyingi Darslar
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Bilimingizni mustahkamlash uchun navbatdagi qadamlar
+                <h4 className="text-xs sm:text-sm font-bold text-foreground">Spaced Repetition</h4>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {dueRevisions.length > 0
+                    ? `${dueRevisions[0]?.title} mavzusi bugun oraliq takrorlashga yetib keldi.`
+                    : 'Bugungi barcha oraliq takrorlashlar muvaffaqiyatli topshirildi.'}
                 </p>
               </div>
+
               <Link
-                to="/courses"
-                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                to="/progress"
+                className="flex items-center justify-between p-2 rounded-lg bg-muted/40 hover:bg-muted text-xs font-medium text-foreground transition-colors"
               >
+                <span>Takrorlash Paneli</span>
+                <ChevronRight className="w-3.5 h-3.5 text-primary" />
+              </Link>
+            </Card>
+
+            <Card className="p-4 flex flex-col justify-between space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono font-bold uppercase text-amber-500 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>BO'SHLIQLAR TAHLILI</span>
+                </span>
+                <Badge variant="warning" size="sm">
+                  {detectedWeaknesses.length} ta mavzu
+                </Badge>
+              </div>
+
+              <div>
+                <h4 className="text-xs sm:text-sm font-bold text-foreground">Zaif Nuqtalar</h4>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {detectedWeaknesses.length > 0
+                    ? `${detectedWeaknesses[0]?.topicName} mavzusi bo'yicha qo'shimcha amaliyot tavsiya etiladi.`
+                    : 'Aniqlangan bo\'shliqlar yo\'q. Barcha testlar va sinf ishlari a\'lo!'}
+                </p>
+              </div>
+
+              <Link
+                to="/progress"
+                className="flex items-center justify-between p-2 rounded-lg bg-muted/40 hover:bg-muted text-xs font-medium text-foreground transition-colors"
+              >
+                <span>Mashqlarni Bajarish</span>
+                <ChevronRight className="w-3.5 h-3.5 text-amber-500" />
+              </Link>
+            </Card>
+          </div>
+
+          {/* Recommended Next Lessons */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-foreground tracking-tight">
+                  Tavsiya Etilgan Keyingi Darslar
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  O'quv rejangiz bo'yicha ketma-ket o'zlashtirilishi kerak bo'lgan bosqichlar
+                </p>
+              </div>
+              <Link to="/courses" className="text-xs font-mono text-primary hover:underline flex items-center gap-1">
                 <span>Kurslar katalogi</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {recommendedLessons.map(({ lesson, track }, idx) => (
+            <div className="space-y-2.5">
+              {recommendedNextLessons.map(({ lesson, track, level }) => (
                 <Link
                   key={lesson.id}
                   to={`/lesson/${lesson.id}`}
-                  className="p-4 rounded-2xl bg-card border border-border/80 hover:border-border hover:bg-muted/30 shadow-sm transition-all flex items-center justify-between group"
+                  className="p-3.5 rounded-xl bg-card border border-border hover:border-primary/40 transition-all flex items-center justify-between gap-3 group"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                      <Play className="w-4 h-4 fill-current group-hover:scale-110 transition-transform" />
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center shrink-0 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                      <Play className="w-3.5 h-3.5 fill-current" />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground mb-0.5">
-                        <span className="text-primary font-bold">{track.uzName}</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground">
+                        <span className="text-primary font-semibold">{track.uzName}</span>
                         <span>•</span>
-                        <span>{lesson.level}</span>
+                        <span>{level}</span>
                         <span>•</span>
-                        <span>{lesson.durationMinutes}m</span>
+                        <span>{lesson.durationMinutes || 20}m</span>
                       </div>
-                      <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                      <h5 className="text-xs sm:text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
                         {lesson.title}
-                      </h4>
+                      </h5>
                     </div>
                   </div>
 
-                  <span className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary font-bold text-xs shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  <Button variant="secondary" size="sm" className="shrink-0 group-hover:bg-primary group-hover:text-primary-foreground">
                     Boshlash
-                  </span>
+                  </Button>
                 </Link>
               ))}
             </div>
           </div>
-
-          {/* Section: Loyihalar Holati */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-foreground">
-                  Mening Loyihalarim Holati
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  IDE qumdonida yaratilgan amaliy kod ishlaringiz
-                </p>
-              </div>
-              <Link
-                to="/portfolio"
-                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-              >
-                <span>Barcha loyihalar ({progress.savedProjects.length})</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {progress.savedProjects.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {progress.savedProjects.slice(0, 2).map(proj => (
-                  <div
-                    key={proj.id}
-                    className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted text-foreground uppercase">
-                          {proj.language}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-mono">
-                          {new Date(proj.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-foreground">{proj.title}</h4>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
-                        {proj.description || 'Shaxsiy amaliy laboratoriya kodi'}
-                      </p>
-                    </div>
-
-                    <Link
-                      to="/playground"
-                      className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 pt-1"
-                    >
-                      <Code2 className="w-3.5 h-3.5" />
-                      <span>Qumdonda ochish</span>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-6 rounded-2xl bg-muted/40 border border-border text-center space-y-2">
-                <p className="text-xs text-muted-foreground">Hozircha saqlangan loyihalar yo'q.</p>
-                <Link
-                  to="/playground"
-                  className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
-                >
-                  <span>Birinchi loyihani yaratish &rarr;</span>
-                </Link>
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Right Column (4 cols): Recent Activity, 3D Mini Showroom, AI Advice */}
+        {/* Right Column (4 cols): Today's Plan, AI Mentor, Recent Real Activity */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Recent Activity Timeline */}
-          <div className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-4">
-            <h3 className="text-xs font-bold text-foreground font-mono uppercase tracking-wider flex items-center gap-2">
-              <Clock className="w-4 h-4 text-primary" />
-              <span>Oxirgi Faoliyat</span>
-            </h3>
-
-            <div className="space-y-3">
-              {recentActivities.map((act, idx) => {
-                const Icon = act.icon;
-                return (
-                  <div key={idx} className="flex items-start gap-3 p-2.5 rounded-xl bg-muted/40 border border-border/60">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${act.color}`}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-foreground">{act.title}</div>
-                      <p className="text-[11px] text-muted-foreground truncate">{act.detail}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Interactive 3D Mini-Lab Viewport */}
-          <div className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-3">
+          {/* Today's Learning Plan */}
+          <Card className="p-4 sm:p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-foreground font-mono uppercase tracking-wider flex items-center gap-2">
-                <Zap className="w-4 h-4 text-primary" />
-                <span>3D WebGL Fazosi</span>
-              </h3>
-              <Link to="/lab" className="text-[11px] text-primary hover:underline font-mono">
-                Katta rejim &rarr;
-              </Link>
+              <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                Bugungi O'quv Rejasi
+              </span>
+              <Target className="w-4 h-4 text-primary" />
             </div>
-            
-            <div className="h-48 rounded-xl bg-slate-950 border border-border overflow-hidden relative">
-              <TechCanvas cameraPosition={[0, 0, 4]} fov={45} autoRotate={true}>
-                <Frontend3DScene />
-              </TechCanvas>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-normal">
-              Sichqoncha bilan 360° aylantirishingiz va texnologiya arxitekturasini 3D fazoda ko'rishingiz mumkin.
-            </p>
-          </div>
 
-          {/* AI Ustoz Tavsiyasi Card */}
-          <div className="p-5 rounded-2xl bg-card border border-border space-y-3 shadow-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold">
-                <Bot className="w-4 h-4" />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-muted-foreground">Kunlik maqsad:</span>
+                <span className="font-bold text-foreground">
+                  {completedMinutes} / {targetMinutes} daqiqa ({goalPercent}%)
+                </span>
+              </div>
+              <ProgressBar value={completedMinutes} max={targetMinutes} color="primary" size="md" />
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {goalPercent >= 100
+                ? "Ajoyib natija! Bugungi o'quv normangiz to'liq bajarildi. Streak xavfsiz holatda."
+                : `Streak-ni yo'qotmaslik uchun bugun yana kamida ${Math.max(1, targetMinutes - completedMinutes)} daqiqa dars o'zlashtiring.`}
+            </p>
+          </Card>
+
+          {/* AI Mentor Access Card */}
+          <Card className="p-4 sm:p-5 space-y-3 border-[#B9A2FF]/30">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#B9A2FF]/10 text-[#B9A2FF] flex items-center justify-center font-bold">
+                <Brain className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-foreground">Ustoz AI Maslahati</div>
-                <div className="text-[10px] text-muted-foreground font-mono">Bugungi tavsiya</div>
+                <h4 className="text-xs font-bold text-foreground">AI Shaxsiy Ustoz</h4>
+                <span className="text-[10px] font-mono text-muted-foreground">5 ta pedagogik rejim</span>
               </div>
             </div>
+
             <p className="text-xs text-muted-foreground leading-relaxed">
-              "Kodni shunchaki yozmang — har bir o'zgaruvchi xotirada qanday joy olayotganini va kompyuter uni qanday bajarayotganini tushunib yozing."
+              Koddagi xatoliklar, arxitektura savollari yoki tushunarsiz mavzular bo'yicha sun'iy intellekt murabbiyidan darhol yo'l-yo'riq oling.
             </p>
-            <button
-              onClick={() => setAiModalOpen(true)}
-              className="w-full py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs border border-primary/20 transition-colors"
-            >
-              Ustoz bilan muloqot qilish
-            </button>
-          </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAiModalOpen(true)}
+                className="w-full text-xs"
+              >
+                Savol Berish
+              </Button>
+              <Link to="/mentor" className="w-full">
+                <Button variant="secondary" size="sm" className="w-full text-xs">
+                  To'liq Rejim
+                </Button>
+              </Link>
+            </div>
+          </Card>
+
+          {/* Recent Real Activity (AUTHENTIC, NO FAKE DATA) */}
+          <Card className="p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                Oxirgi O'quv Faoliyati
+              </span>
+              <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+            </div>
+
+            {realActivities.length > 0 ? (
+              <div className="space-y-2.5">
+                {realActivities.map(act => {
+                  const Icon = act.icon;
+                  return (
+                    <div
+                      key={act.id}
+                      className="p-2.5 rounded-lg bg-muted/40 border border-border flex items-start gap-2.5 text-xs"
+                    >
+                      <div className="w-6 h-6 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-foreground truncate">{act.title}</div>
+                        <p className="text-[11px] text-muted-foreground truncate">{act.detail}</p>
+                        <span className="text-[10px] font-mono text-muted-foreground block mt-0.5">
+                          {act.date}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <EmptyState
+                icon={BookOpenCheck}
+                title="Hali faoliyat mavjud emas"
+                description="Siz hali dars yoki loyiha bajarmadingiz. Darsni boshlaganingizda bu yerda real harakatlaringiz qayd etiladi."
+                actionLabel="Birinchi darsni boshlash"
+                onAction={() => {
+                  window.location.href = `/lesson/${currentLearningTarget.lesson.id}`;
+                }}
+              />
+            )}
+          </Card>
         </div>
       </div>
 

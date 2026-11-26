@@ -84,11 +84,8 @@ export const RegisterPage: React.FC = () => {
   const currentError = localError || authError;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center p-4 relative overflow-hidden select-none">
-      {/* Background radial glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative w-full max-w-lg bg-card border border-border rounded-3xl p-8 sm:p-10 shadow-2xl backdrop-blur-xl">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center p-4 relative select-none">
+      <div className="relative w-full max-w-lg bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm">
         
         {/* Top Brand Logo */}
         <div className="text-center mb-6">

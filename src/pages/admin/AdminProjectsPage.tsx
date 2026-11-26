@@ -84,7 +84,7 @@ export const AdminProjectsPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         {isLoading ? (
           <div className="py-12 text-center text-muted-foreground">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />

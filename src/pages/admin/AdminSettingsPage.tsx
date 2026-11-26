@@ -71,7 +71,7 @@ SELECT public.set_user_as_admin('admin@mytech.academy');`;
       </div>
 
       {/* Database Schema Setup Instruction Box */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Database className="w-5 h-5 text-blue-500" />
@@ -99,7 +99,7 @@ SELECT public.set_user_as_admin('admin@mytech.academy');`;
       </div>
 
       {/* Audit Logs Table */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="font-bold text-sm text-foreground flex items-center gap-2 mb-4">
           <Shield className="w-4 h-4 text-emerald-500" />
           <span>Admin Harakatlari Audit Jurnali (admin_audit_logs)</span>

@@ -3,21 +3,18 @@ import { Link } from 'react-router-dom';
 import { 
   GraduationCap, 
   CheckCircle2, 
-  Clock, 
   Bookmark, 
-  BookOpen, 
-  FolderGit2, 
-  ArrowRight, 
-  Trash2, 
   FileText,
-  Play
+  Play,
+  ArrowRight
 } from 'lucide-react';
 import { TRACKS } from '../data/tracksData';
 import { useProgress } from '../context/ProgressContext';
 import { BentoLearningDashboard } from '../components/dashboard/BentoLearningDashboard';
+import { Button, Card, Badge, PageHeader, EmptyState } from '../components/ui';
 
 export const MyLearningPage: React.FC = () => {
-  const { progress, isLessonCompleted, toggleBookmark } = useProgress();
+  const { progress, toggleBookmark } = useProgress();
   const [activeTab, setActiveTab] = useState<'ongoing' | 'completed' | 'bookmarks' | 'notes'>('ongoing');
 
   // Flatten all lessons
@@ -45,31 +42,25 @@ export const MyLearningPage: React.FC = () => {
   const notesKeys = Object.keys(progress.notes || {});
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-2">
-        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-primary">
-          <GraduationCap className="w-4 h-4" />
-          <span>SHAXSIY TA'LIM HUJRANGIZ</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-          Mening Ta'limim
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          Siz o'zlashtirgan mavzular, saqlab qo'ygan darslaringiz, eslatmalar va davom ettirish uchun navbatdagi qadamlar.
-        </p>
-      </div>
+      <PageHeader
+        badge="SHAXSIY TA'LIM HUJRANGIZ"
+        badgeVariant="cyan"
+        title="Mening Ta'limim"
+        description="Siz o'zlashtirgan mavzular, saqlab qo'ygan darslaringiz, eslatmalar va davom ettirish uchun navbatdagi qadamlar."
+      />
 
       {/* Bento Learning Analytics & Quick Launch Cockpit */}
       <BentoLearningDashboard />
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-border pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab('ongoing')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
             activeTab === 'ongoing'
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -79,38 +70,38 @@ export const MyLearningPage: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('completed')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
             activeTab === 'completed'
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          <CheckCircle2 className="w-3.5 h-3.5" />
           <span>Yakunlanganlar ({completedLessons.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('bookmarks')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
             activeTab === 'bookmarks'
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Bookmark className="w-3.5 h-3.5 text-amber-400" />
+          <Bookmark className="w-3.5 h-3.5" />
           <span>Saqlanganlar ({bookmarkedLessons.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('notes')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
             activeTab === 'notes'
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <FileText className="w-3.5 h-3.5 text-purple-400" />
-          <span>Mening Eslatmalarim ({notesKeys.length})</span>
+          <FileText className="w-3.5 h-3.5" />
+          <span>Eslatmalarim ({notesKeys.length})</span>
         </button>
       </div>
 
@@ -120,27 +111,26 @@ export const MyLearningPage: React.FC = () => {
         {activeTab === 'ongoing' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {ongoingLessons.map(lesson => (
-              <div
+              <Card
                 key={lesson.id}
-                className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors"
+                hover
+                className="p-5 flex flex-col justify-between space-y-4 group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-primary font-bold">{lesson.trackName}</span>
+                    <span className="text-primary font-semibold">{lesson.trackName}</span>
                     <span className="text-muted-foreground">{lesson.level}</span>
                   </div>
-                  <h3 className="text-sm font-bold text-foreground line-clamp-2">{lesson.title}</h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2">{lesson.summary}</p>
+                  <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">{lesson.title}</h3>
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{lesson.summary}</p>
                 </div>
 
-                <Link
-                  to={`/lesson/${lesson.id}`}
-                  className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
-                >
-                  <span>Darsni boshlash</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                <Link to={`/lesson/${lesson.id}`} className="block w-full">
+                  <Button variant="primary" size="sm" className="w-full text-xs" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                    Darsni boshlash
+                  </Button>
                 </Link>
-              </div>
+              </Card>
             ))}
           </div>
         )}
@@ -151,39 +141,38 @@ export const MyLearningPage: React.FC = () => {
             {completedLessons.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {completedLessons.map(lesson => (
-                  <div
+                  <Card
                     key={lesson.id}
-                    className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4"
+                    className="p-5 flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-emerald-500 font-bold flex items-center gap-1">
+                        <span className="text-success font-semibold flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Muvaffaqiyatli topshirildi
                         </span>
                         <span className="text-muted-foreground">{lesson.level}</span>
                       </div>
                       <h3 className="text-sm font-bold text-foreground line-clamp-2">{lesson.title}</h3>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{lesson.summary}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{lesson.summary}</p>
                     </div>
 
-                    <Link
-                      to={`/lesson/${lesson.id}`}
-                      className="w-full py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs flex items-center justify-center gap-1.5 border border-border transition-colors"
-                    >
-                      <span>Qayta ko'rish</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                    <Link to={`/lesson/${lesson.id}`} className="block w-full">
+                      <Button variant="secondary" size="sm" className="w-full text-xs" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                        Qayta ko'rish
+                      </Button>
                     </Link>
-                  </div>
+                  </Card>
                 ))}
               </div>
             ) : (
-              <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-2">
-                <p className="text-xs text-muted-foreground">Hozircha birorta ham dars yakunlanmagan.</p>
-                <Link to="/courses" className="text-xs font-bold text-primary hover:underline">
-                  Kurslarga o'tish &rarr;
-                </Link>
-              </div>
+              <EmptyState
+                icon={CheckCircle2}
+                title="Hozircha yakunlangan darslar yo'q"
+                description="O'zingizga qulay yo'nalishni tanlab, birinchi darsingizni yakunlang."
+                actionLabel="Kurslarni ko'rish"
+                onAction={() => { window.location.href = '/courses'; }}
+              />
             )}
           </div>
         )}
@@ -194,40 +183,39 @@ export const MyLearningPage: React.FC = () => {
             {bookmarkedLessons.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {bookmarkedLessons.map(lesson => (
-                  <div
+                  <Card
                     key={lesson.id}
-                    className="p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col justify-between space-y-4"
+                    className="p-5 flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-amber-500 font-bold">{lesson.trackName}</span>
+                        <span className="text-primary font-semibold">{lesson.trackName}</span>
                         <button
                           onClick={() => toggleBookmark(lesson.id)}
-                          className="text-muted-foreground hover:text-rose-500"
+                          className="text-muted-foreground hover:text-destructive transition-colors"
                           title="Saqlanganlardan o'chirish"
                         >
                           <Bookmark className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                         </button>
                       </div>
                       <h3 className="text-sm font-bold text-foreground line-clamp-2">{lesson.title}</h3>
-                      <p className="text-xs text-muted-foreground line-clamp-2">{lesson.summary}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{lesson.summary}</p>
                     </div>
 
-                    <Link
-                      to={`/lesson/${lesson.id}`}
-                      className="w-full py-2 rounded-xl bg-muted hover:bg-muted/80 text-foreground font-semibold text-xs flex items-center justify-center gap-1.5 border border-border transition-colors"
-                    >
-                      <span>Darsga o'tish</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                    <Link to={`/lesson/${lesson.id}`} className="block w-full">
+                      <Button variant="secondary" size="sm" className="w-full text-xs" icon={<ArrowRight className="w-3.5 h-3.5" />}>
+                        Darsga o'tish
+                      </Button>
                     </Link>
-                  </div>
+                  </Card>
                 ))}
               </div>
             ) : (
-              <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-2">
-                <p className="text-xs text-muted-foreground">Saqlangan darslar yo'q.</p>
-                <p className="text-[11px] text-muted-foreground">Dars sahifasida yulduzcha yoki eslatma tugmasini bosib saqlab qo'yishingiz mumkin.</p>
-              </div>
+              <EmptyState
+                icon={Bookmark}
+                title="Saqlangan darslar yo'q"
+                description="Dars sahifasida yulduzcha yoki eslatma belgisini bosib, kerakli mavzularni saqlab qo'yishingiz mumkin."
+              />
             )}
           </div>
         )}
@@ -240,32 +228,31 @@ export const MyLearningPage: React.FC = () => {
                 {notesKeys.map(lessonId => {
                   const lesson = allLessons.find(l => l.id === lessonId);
                   return (
-                    <div
-                      key={lessonId}
-                      className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-3"
-                    >
+                    <Card key={lessonId} className="p-4 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-foreground">
+                        <span className="text-xs font-bold text-foreground truncate">
                           {lesson?.title || lessonId}
                         </span>
                         <Link
                           to={`/lesson/${lessonId}`}
-                          className="text-[11px] text-primary hover:underline font-mono"
+                          className="text-[11px] text-primary hover:underline font-mono shrink-0 ml-2"
                         >
                           Darsni ochish &rarr;
                         </Link>
                       </div>
-                      <div className="p-3 rounded-xl bg-muted/50 border border-border/60 text-xs text-muted-foreground leading-relaxed italic">
+                      <div className="p-2.5 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground leading-relaxed italic">
                         "{progress.notes[lessonId]}"
                       </div>
-                    </div>
+                    </Card>
                   );
                 })}
               </div>
             ) : (
-              <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-2">
-                <p className="text-xs text-muted-foreground">Hozircha saqlangan shaxsiy eslatmalar yo'q.</p>
-              </div>
+              <EmptyState
+                icon={FileText}
+                title="Hozircha saqlangan eslatmalar yo'q"
+                description="Dars davomida muhim qoidalarni dars ichidagi eslatma bo'limiga yozib borishingiz mumkin."
+              />
             )}
           </div>
         )}

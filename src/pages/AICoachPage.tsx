@@ -68,7 +68,7 @@ export const AICoachPage: React.FC = () => {
           <div className="h-5 w-[1px] bg-border hidden sm:block" />
 
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
               <Brain className="w-5 h-5" />
             </div>
             <div>

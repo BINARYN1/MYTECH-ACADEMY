@@ -149,7 +149,7 @@ export const MyLangPage: React.FC = () => {
         <div className="lg:col-span-4 space-y-4">
           
           {/* Active Language Overview Card */}
-          <div className="p-5 rounded-3xl bg-card border border-border shadow-sm space-y-3">
+          <div className="p-5 rounded-xl bg-card border border-border shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{langMeta.flag}</span>
@@ -178,7 +178,7 @@ export const MyLangPage: React.FC = () => {
           </div>
 
           {/* CEFR Level Selector Buttons (A1 to C2) */}
-          <div className="p-4 rounded-3xl bg-card border border-border shadow-sm space-y-2.5">
+          <div className="p-4 rounded-xl bg-card border border-border shadow-sm space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">
                 CEFR O‘quv Darajalari
@@ -210,7 +210,7 @@ export const MyLangPage: React.FC = () => {
           </div>
 
           {/* Current Lesson in Active Level */}
-          <div className="p-5 rounded-3xl bg-card border border-border shadow-sm space-y-3">
+          <div className="p-5 rounded-xl bg-card border border-border shadow-sm space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono block">
               {selectedCefr} Dars Rejasi:
             </span>
@@ -331,7 +331,7 @@ export const MyLangPage: React.FC = () => {
 
           {/* Active Tab: 5. 3-Stage Challenge */}
           {activeTab === 'challenge' && (
-            <div className="rounded-3xl bg-card border border-border shadow-sm overflow-hidden">
+            <div className="rounded-xl bg-card border border-border shadow-sm overflow-hidden">
               <VocabularyListeningChallenge
                 onChallengeCompleted={(earnedXp) => addCompanionXp(earnedXp, 'Listening Challenge yutug\'i')}
               />
@@ -340,7 +340,7 @@ export const MyLangPage: React.FC = () => {
 
           {/* Active Tab: 2. SRS Flashcards */}
           {activeTab === 'flashcards' && currentLesson && (
-            <div className="p-6 rounded-3xl bg-card border border-border shadow-sm">
+            <div className="p-6 rounded-xl bg-card border border-border shadow-sm">
               <VocabFlashcards
                 items={currentLesson.vocabulary}
                 langCode={selectedLang}
@@ -351,7 +351,7 @@ export const MyLangPage: React.FC = () => {
 
           {/* Active Tab: 3. Grammar */}
           {activeTab === 'grammar' && currentLesson && (
-            <div className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+            <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono">
                   Grammatik Qoidalar
@@ -414,7 +414,7 @@ export const MyLangPage: React.FC = () => {
 
           {/* Active Tab: 5. AI Conversation */}
           {activeTab === 'chat' && currentLesson && (
-            <div className="rounded-3xl bg-card border border-border shadow-sm overflow-hidden">
+            <div className="rounded-xl bg-card border border-border shadow-sm overflow-hidden">
               <AICompanionLanguageChat
                 langCode={selectedLang}
                 lessonTopic={currentLesson.titleTarget}

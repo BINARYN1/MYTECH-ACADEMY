@@ -73,11 +73,11 @@ export const PersonalRoomPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12 antialiased">
       {/* Top Banner Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-xl bg-card border border-border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/courses')}
-            className="p-2 rounded-xl bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border transition flex items-center gap-2 text-xs font-semibold"
+            className="p-2 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground border border-border transition flex items-center gap-2 text-xs font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Darslarga qaytish</span>
@@ -155,7 +155,7 @@ export const PersonalRoomPage: React.FC = () => {
       </div>
 
       {/* Main Studio Viewport */}
-      <div className="rounded-3xl border border-border bg-card shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[550px] relative">
+      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden flex flex-col lg:flex-row min-h-[550px] relative">
         
         {/* CENTER: 3D VIEWPORT */}
         <div className="flex-1 relative flex flex-col bg-slate-950 min-h-[360px] lg:min-h-[550px]">

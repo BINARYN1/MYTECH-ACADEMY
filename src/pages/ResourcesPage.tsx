@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ExternalLink, BookOpen, Search, ShieldCheck, Terminal, Cpu, Database, Box } from 'lucide-react';
+import { ExternalLink, BookOpen, Search, ShieldCheck } from 'lucide-react';
+import { PageHeader, Card, Badge, SearchInput, EmptyState } from '../components/ui';
 
 interface ResourceItem {
   title: string;
@@ -58,30 +59,30 @@ const resourcesList: ResourceItem[] = [
     title: 'Express.js Framework Guide',
     category: 'backend',
     url: 'https://expressjs.com/',
-    source: 'Express Core Team',
-    description: 'Minimalist va moslashuvchan Node.js web ilovalar freymvorki bo‘yicha qo‘llanma.',
+    source: 'OpenJS Foundation',
+    description: 'Node.js uchun eng mashhur minimalistik web server frameworki qo‘llanmasi.',
     isOfficial: true
   },
 
-  // Python & AI
+  // Python & Data Science
   {
-    title: 'Python.org Rasmiy Darslik (Tutorial)',
+    title: 'Python.org Rasmiy Hujjatlari va Tutorial',
     category: 'python',
     url: 'https://docs.python.org/3/tutorial/',
     source: 'Python Software Foundation',
-    description: 'Python tilining yaratuvchilari tomonidan taqdim etilgan rasmiy mukammal o‘quv qo‘llanmasi.',
+    description: 'Python tilining asosiy sintaksisi, ma’lumotlar tuzilmalari va standart kutubxona hujjatlari.',
     isOfficial: true
   },
   {
-    title: 'PyTorch Rasmiy Hujjatlari & Tutorials',
-    category: 'ai',
-    url: 'https://pytorch.org/tutorials/',
-    source: 'Linux Foundation / Meta AI',
-    description: 'Chuqur neyron tarmoqlarni (Deep Learning) yaratish va o‘rgatish bo‘yicha rasmiy laboratoriya.',
+    title: 'FastAPI Rasmiy Hujjatlari',
+    category: 'python',
+    url: 'https://fastapi.tiangolo.com/',
+    source: 'Sebastián Ramírez',
+    description: 'Python 3.8+ tiplari asosidagi zamonaviy, tezkor REST API frameworki.',
     isOfficial: true
   },
 
-  // Database
+  // Database & SQL
   {
     title: 'PostgreSQL Rasmiy Hujjatlari',
     category: 'database',
@@ -91,51 +92,51 @@ const resourcesList: ResourceItem[] = [
     isOfficial: true
   },
   {
-    title: 'Redis Documentation',
+    title: 'SQLZoo Interaktiv SQL Qo‘llanma',
     category: 'database',
-    url: 'https://redis.io/docs/latest/',
-    source: 'Redis Ltd.',
-    description: 'Tezkor xotiradagi (In-Memory) kalit-qiymat ma’lumotlar tuzilmasi serveri.',
-    isOfficial: true
+    url: 'https://sqlzoo.net/',
+    source: 'SQLZoo',
+    description: 'SELECT, JOIN, GROUP BY va murakkab so‘rovlarni brauzerda mashq qilish platformasi.',
+    isOfficial: false
   },
 
-  // Robotics & Hardware
+  // Robotics & IoT
   {
-    title: 'Arduino Documentation & Reference',
+    title: 'Arduino Documentation & Tutorials',
     category: 'robotics',
     url: 'https://docs.arduino.cc/',
-    source: 'Arduino LLC',
-    description: 'Barcha rasmiy mikrokontroller platalari, C++ pinout va sensor kutubxonalari.',
+    source: 'Arduino AG',
+    description: 'Sxemalar, C++ mikrokontroller dasturlash va sensorlar bilan ishlash bo‘yicha qo‘llanma.',
     isOfficial: true
   },
   {
-    title: 'Wokwi Simulator (Arduino & ESP32)',
+    title: 'Wokwi Online Arduino Simulator',
     category: 'robotics',
     url: 'https://wokwi.com/',
     source: 'Wokwi',
-    description: 'Brauzerda elektron qismlarsiz Arduino, ESP32 va Raspberry Pi PiPico simulyatsiyasi.',
+    description: 'Jismoniy platalarsiz, brauzerda Arduino, ESP32 va Raspberry Pi Pico simulyatsiyasi.',
     isOfficial: false
   },
 
   // 3D & WebGL
   {
-    title: 'Three.js Rasmiy Hujjatlari va Misollari',
+    title: 'Three.js Rasmiy Hujjatlari va Misollar',
     category: '3d',
     url: 'https://threejs.org/docs/',
-    source: 'Mr.doob & Three.js Community',
-    description: 'Brauzerda 3D grafika, WebGL renderer, geometriyalar va shaderlar ma’lumotnomasi.',
+    source: 'Mr.doob and Three.js contributors',
+    description: 'WebGL asosidagi 3D grafika, yorug‘lik, materiallar va kamera boshqaruvi kutubxonasi.',
     isOfficial: true
   },
   {
-    title: 'Blender Rasmiy Qo‘llanmasi',
+    title: 'Blender Manual',
     category: '3d',
     url: 'https://docs.blender.org/manual/en/latest/',
     source: 'Blender Foundation',
-    description: '3D modellashtirish, animatsiya, render va materiallar yaratish bo‘yicha to‘liq darslik.',
+    description: 'Ochiq manbali 3D modellashtirish, animatsiya va renderlash dasturi qo‘llanmasi.',
     isOfficial: true
   },
 
-  // Computer Science
+  // Computer Science & Algorithms
   {
     title: 'Big-O Cheat Sheet',
     category: 'cs',
@@ -168,37 +169,27 @@ export const ResourcesPage: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-cyan-400 text-xs font-mono font-semibold mb-1">
-            <BookOpen className="w-4 h-4" />
-            <span>BEPUL VA ISHONCHLI MANBALAR KATALOGI</span>
+      <PageHeader
+        badge="BEPUL VA ISHONCHLI MANBALAR KATALOGI"
+        badgeVariant="cyan"
+        title="Rasmiy Ta’limiy Resurslar"
+        description="Hech qanday to‘qima ma’lumotlarsiz: MDN, Python.org, React.dev, Arduino, Blender, MIT kabi jahon miqyosidagi rasmiy va bepul platformalar ro‘yxati."
+        actions={
+          <div className="w-full sm:w-72">
+            <SearchInput
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onClear={() => setSearch('')}
+              placeholder="Resurslarni qidirish..."
+            />
           </div>
-          <h1 className="text-3xl font-extrabold text-white">
-            Rasmiy Ta’limiy Resurslar
-          </h1>
-          <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-            Hech qanday to‘qima yoki soxta ma’lumotlarsiz: MDN, Python.org, React.dev, Arduino, Blender, MIT kabi jahon miqyosidagi rasmiy va bepul platformalar ro‘yxati.
-          </p>
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Resurslarni qidirish..."
-            className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
-          />
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-1.5 p-1 bg-slate-900 rounded-xl border border-slate-800">
+      <div className="flex flex-wrap gap-1.5 p-1 bg-card rounded-lg border border-border">
         {[
           { id: 'all', label: 'Barchasi' },
           { id: 'web', label: 'Web (MDN, React, W3)' },
@@ -212,10 +203,10 @@ export const ResourcesPage: React.FC = () => {
           <button
             key={tab.id}
             onClick={() => setFilter(tab.id)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
               filter === tab.id
-                ? 'bg-slate-800 text-cyan-400 font-semibold border border-slate-700'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {tab.label}
@@ -224,42 +215,53 @@ export const ResourcesPage: React.FC = () => {
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((item, idx) => (
-          <a
-            key={idx}
-            href={item.url}
-            target="_blank"
-            rel="noreferrer"
-            className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/50 flex flex-col justify-between group transition-all shadow-lg hover:shadow-cyan-500/5"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-400 font-semibold">
+          <Card key={idx} hover className="p-5 flex flex-col justify-between space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Badge variant={item.isOfficial ? 'success' : 'secondary'} size="sm">
+                  {item.isOfficial ? 'Rasmiy Hujjat' : 'Ochiq Ta’lim'}
+                </Badge>
+                <span className="text-[10px] font-mono text-muted-foreground">
                   {item.source}
                 </span>
-                {item.isOfficial && (
-                  <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Rasmiy
-                  </span>
-                )}
               </div>
-
-              <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors mb-2">
+              <h3 className="text-sm font-bold text-foreground">
                 {item.title}
               </h3>
-              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
                 {item.description}
               </p>
             </div>
 
-            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-cyan-400 font-semibold">
-              <span>Hujjatni Ochish</span>
-              <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <div className="pt-3 border-t border-border mt-2">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline font-mono"
+              >
+                <span>Resursga o‘tish</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
-          </a>
+          </Card>
         ))}
       </div>
+
+      {filtered.length === 0 && (
+        <EmptyState
+          icon={BookOpen}
+          title="Resurs topilmadi"
+          description="Kiritilgan so'z yoki filtr bo'yicha manbalar topilmadi."
+          actionLabel="Filtrni tozalash"
+          onAction={() => {
+            setSearch('');
+            setFilter('all');
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -504,7 +504,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 1. YANGI SO'Z YOKI MAVZUNI TUSHUNTIRISH (LEARN) */}
       {/* ========================================================= */}
       {currentStage === 'learn' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <BookOpen className="w-4 h-4" />
@@ -514,7 +514,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
           </div>
 
           <div className="max-w-md mx-auto text-center space-y-5">
-            <div className="w-24 h-24 rounded-3xl bg-muted/60 border border-border flex items-center justify-center text-5xl mx-auto shadow-inner">
+            <div className="w-24 h-24 rounded-xl bg-muted/60 border border-border flex items-center justify-center text-5xl mx-auto shadow-inner">
               {currentVocab.emoji}
             </div>
 
@@ -559,7 +559,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 2. O'YIN 1: WORD MATCHING (So'zlarni ma'nosi bilan moslashtirish) */}
       {/* ========================================================= */}
       {currentStage === 'word_match' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" />
@@ -654,7 +654,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 3. O'YIN 2: PICTURE CHALLENGE (Rasmga mos so'zni topish) */}
       {/* ========================================================= */}
       {currentStage === 'picture_challenge' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Eye className="w-4 h-4" />
@@ -664,7 +664,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
           </div>
 
           <div className="max-w-md mx-auto text-center space-y-5">
-            <div className="w-24 h-24 rounded-3xl bg-muted/60 border border-border flex items-center justify-center text-5xl mx-auto shadow-inner">
+            <div className="w-24 h-24 rounded-xl bg-muted/60 border border-border flex items-center justify-center text-5xl mx-auto shadow-inner">
               {currentPc.emoji}
             </div>
 
@@ -727,7 +727,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 4. O'YIN 3: LISTEN & TYPE (Tinglash va Yozish) */}
       {/* ========================================================= */}
       {currentStage === 'listen_type' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Volume2 className="w-4 h-4" />
@@ -818,7 +818,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 5. O'YIN 4: MISSING LETTERS (Tushib qolgan harflar) */}
       {/* ========================================================= */}
       {currentStage === 'missing_letter' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Layers className="w-4 h-4" />
@@ -828,7 +828,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
           </div>
 
           <div className="max-w-md mx-auto text-center space-y-5">
-            <div className="w-20 h-20 rounded-3xl bg-muted/60 border border-border flex items-center justify-center text-4xl mx-auto shadow-inner">
+            <div className="w-20 h-20 rounded-xl bg-muted/60 border border-border flex items-center justify-center text-4xl mx-auto shadow-inner">
               {currentMl.emoji}
             </div>
 
@@ -892,7 +892,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 6. O'YIN 5: SENTENCE BUILDER (Gap tuzish) */}
       {/* ========================================================= */}
       {currentStage === 'sentence_builder' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Brain className="w-4 h-4" />
@@ -992,7 +992,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 7. O'YIN 6: WORD MEMORY CARDS (Eslab qolish o'yini) */}
       {/* ========================================================= */}
       {currentStage === 'word_memory' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Brain className="w-4 h-4" />
@@ -1049,7 +1049,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 8. O'YIN 7: PRONUNCIATION PRACTICE (Talaffuz mashqi) */}
       {/* ========================================================= */}
       {currentStage === 'pronunciation' && (
-        <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm space-y-6">
+        <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-b border-border pb-3">
             <span className="font-bold text-primary flex items-center gap-1.5">
               <Mic className="w-4 h-4" />
@@ -1059,7 +1059,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
           </div>
 
           <div className="max-w-md mx-auto text-center space-y-5">
-            <div className="w-20 h-20 rounded-3xl bg-muted/60 border border-border flex items-center justify-center text-4xl mx-auto shadow-inner">
+            <div className="w-20 h-20 rounded-xl bg-muted/60 border border-border flex items-center justify-center text-4xl mx-auto shadow-inner">
               {currentPr.emoji}
             </div>
 
@@ -1113,7 +1113,7 @@ export const InteractiveLessonEngine: React.FC<InteractiveLessonEngineProps> = (
       {/* 9. YAKUNIY NATIJA VA XATOLAR TAHLILI (SUMMARY & ERROR REVIEW) */}
       {/* ========================================================= */}
       {currentStage === 'summary' && (
-        <div className="p-6 sm:p-10 rounded-3xl bg-card border border-border shadow-xl space-y-6">
+        <div className="p-6 sm:p-10 rounded-xl bg-card border border-border shadow-xl space-y-6">
           <div className="text-center space-y-3">
             <div className="w-20 h-20 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/20">
               <Award className="w-10 h-10" />

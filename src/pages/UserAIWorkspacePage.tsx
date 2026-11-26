@@ -258,7 +258,7 @@ export const UserAIWorkspacePage: React.FC = () => {
         <div className="lg:col-span-5 flex flex-col space-y-4">
           
           {/* 3D Model Card */}
-          <div className="relative rounded-3xl bg-card border border-border p-4 shadow-sm overflow-hidden flex flex-col">
+          <div className="relative rounded-xl bg-card border border-border p-4 shadow-sm overflow-hidden flex flex-col">
             
             {/* Holographic Header Bar */}
             <div className="flex items-center justify-between z-10 mb-2">
@@ -281,7 +281,7 @@ export const UserAIWorkspacePage: React.FC = () => {
             </div>
 
             {/* Three.js 3D Canvas */}
-            <div className="w-full relative rounded-2xl bg-slate-950 overflow-hidden">
+            <div className="w-full relative rounded-xl bg-background border border-border overflow-hidden">
               <AITierCanvas
                 tier={userTier}
                 state={characterState}
@@ -291,9 +291,9 @@ export const UserAIWorkspacePage: React.FC = () => {
               />
 
               {/* State pill overlay */}
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[11px]">
-                <span className="text-slate-400">Ovoz profili:</span>
-                <span className="font-mono text-cyan-400 font-semibold truncate max-w-[200px]">
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-lg bg-card/90 backdrop-blur-md border border-border text-[11px]">
+                <span className="text-muted-foreground">Ovoz profili:</span>
+                <span className="font-mono text-ai font-semibold truncate max-w-[200px]">
                   {definition.voice.voiceName} ({definition.voice.toneUz.slice(0, 24)}...)
                 </span>
               </div>
@@ -301,7 +301,7 @@ export const UserAIWorkspacePage: React.FC = () => {
           </div>
 
           {/* AI Character Lore & Specs Card */}
-          <div className="p-5 rounded-3xl bg-card border border-border shadow-sm space-y-3">
+          <div className="p-5 rounded-xl bg-card border border-border shadow-sm space-y-3">
             <div>
               <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-muted-foreground mb-1">
                 Qahramon Xarakteri & Missiyasi
@@ -325,7 +325,7 @@ export const UserAIWorkspacePage: React.FC = () => {
         </div>
 
         {/* Right Column: Interactive Chat & Live AI Dialogue (7 Cols) */}
-        <div className="lg:col-span-7 flex flex-col h-[600px] lg:h-[680px] rounded-3xl bg-card border border-border shadow-sm overflow-hidden">
+        <div className="lg:col-span-7 flex flex-col h-[600px] lg:h-[680px] rounded-xl bg-card border border-border shadow-sm overflow-hidden">
           
           {/* Chat Header */}
           <div className="px-5 py-3.5 border-b border-border bg-muted/30 flex items-center justify-between">

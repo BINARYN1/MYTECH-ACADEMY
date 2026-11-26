@@ -107,7 +107,7 @@ export const CompanionsPage: React.FC = () => {
 
           <button
             onClick={() => setVoiceDialogOpen(true)}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs flex items-center gap-2 shadow-sm transition"
           >
             <MessageSquare className="w-4 h-4" />
             <span>Ovozli Suhbat (AI)</span>

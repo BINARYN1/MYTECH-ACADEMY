@@ -180,7 +180,7 @@ export const VocabularyListeningChallenge: React.FC<VocabularyListeningChallenge
   };
 
   return (
-    <div className="bg-card border border-border rounded-3xl shadow-sm overflow-hidden flex flex-col select-none">
+    <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col select-none">
       
       {/* Top Banner & Topic Selector */}
       <div className="px-5 py-4 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-4">
@@ -357,7 +357,7 @@ export const VocabularyListeningChallenge: React.FC<VocabularyListeningChallenge
           </div>
 
           {/* Large Visual Card */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-muted/30 border border-border shadow-xs flex flex-col items-center justify-center space-y-3">
+          <div className="p-8 sm:p-10 rounded-xl bg-muted/30 border border-border shadow-xs flex flex-col items-center justify-center space-y-3">
             <span className="text-7xl animate-bounce duration-1000">
               {currentWord.iconVisual}
             </span>
@@ -439,7 +439,7 @@ export const VocabularyListeningChallenge: React.FC<VocabularyListeningChallenge
           </div>
 
           {/* Audio Controller Box */}
-          <div className="p-8 rounded-3xl bg-muted/30 border border-border shadow-xs flex flex-col items-center justify-center space-y-4 text-center">
+          <div className="p-8 rounded-xl bg-muted/30 border border-border shadow-xs flex flex-col items-center justify-center space-y-4 text-center">
             
             {/* Hidden Text Shield Badge */}
             <div className="px-3 py-1 rounded-full bg-card border border-border text-xs text-muted-foreground flex items-center gap-2 font-mono">
@@ -509,7 +509,7 @@ export const VocabularyListeningChallenge: React.FC<VocabularyListeningChallenge
 
           {/* Detailed Evaluation & Word Diff */}
           {isSubmitted && attemptResult && (
-            <div className="p-6 rounded-3xl bg-muted/30 border border-border shadow-xs space-y-4">
+            <div className="p-6 rounded-xl bg-muted/30 border border-border shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div>
                   <span className="text-xs text-muted-foreground">Aniqlik Natijasi:</span>
@@ -584,7 +584,7 @@ export const VocabularyListeningChallenge: React.FC<VocabularyListeningChallenge
       {/* ==================================================================== */}
       {stage === 'result' && (
         <div className="p-10 max-w-md mx-auto text-center space-y-5">
-          <div className="w-16 h-16 rounded-3xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto text-3xl shadow-sm">
+          <div className="w-16 h-16 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mx-auto text-3xl shadow-sm">
             🏆
           </div>
 

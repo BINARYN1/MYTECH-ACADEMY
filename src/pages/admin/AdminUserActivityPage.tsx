@@ -128,7 +128,7 @@ export const AdminUserActivityPage: React.FC = () => {
       </div>
 
       {/* Activities Timeline Stream */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         {isLoading ? (
           <div className="py-16 text-center text-muted-foreground">
             <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2 text-primary" />

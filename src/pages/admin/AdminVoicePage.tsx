@@ -60,7 +60,7 @@ export const AdminVoicePage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12 antialiased">
       {/* Header Banner */}
-      <div className="p-6 rounded-3xl bg-card border border-border shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-6 rounded-xl bg-card border border-border shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400">
             <Volume2 className="w-4 h-4" />
@@ -109,7 +109,7 @@ export const AdminVoicePage: React.FC = () => {
       </div>
 
       {/* 2. Companion Voice Mapping Table */}
-      <div className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-4">
+      <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-4">
         <div>
           <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
             <Bot className="w-4 h-4 text-cyan-400" />
@@ -154,7 +154,7 @@ export const AdminVoicePage: React.FC = () => {
       </div>
 
       {/* 3. Language Coverage & Voice Testing Matrix */}
-      <div className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-4">
+      <div className="p-6 rounded-xl bg-card border border-border shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">

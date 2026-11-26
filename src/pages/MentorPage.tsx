@@ -39,11 +39,11 @@ import { useConfirm, useToast } from '../context/ModalContext';
 const STORAGE_CONVERSATIONS_KEY = 'mytech_mentor_conversations';
 
 const modeOptions: { id: MentorLearningMode; label: string; desc: string; icon: any; color: string }[] = [
-  { id: 'teacher', label: '1. Teacher Mode', desc: 'Sodda tushunchalar, tushuntirish va hayotiy analogiyalar', icon: BookOpen, color: 'text-emerald-500' },
-  { id: 'code_review', label: '2. Code Review', desc: 'Kodni tekshirish, Clean Code va xavfsizlik auditi', icon: ShieldCheck, color: 'text-blue-500' },
-  { id: 'debug', label: '3. Debug Mode', desc: 'Xatoliklarni (bug) aniqlash va tuzatish bo\'yicha maslahatlar', icon: Bug, color: 'text-rose-500' },
-  { id: 'hint', label: '4. Hint Mode', desc: 'Tayyor koddansiz, ketma-ket yo\'naltiruvchi maslahatlar', icon: Lightbulb, color: 'text-amber-500' },
-  { id: 'challenge', label: '5. Challenge Mode', desc: 'Amaliy topshiriqlar, kod sinovlari va algoritmik masalalar', icon: Award, color: 'text-purple-500' },
+  { id: 'teacher', label: '1. Teacher Mode', desc: 'Sodda tushunchalar, tushuntirish va hayotiy analogiyalar', icon: BookOpen, color: 'text-success' },
+  { id: 'code_review', label: '2. Code Review', desc: 'Kodni tekshirish, Clean Code va xavfsizlik auditi', icon: ShieldCheck, color: 'text-primary' },
+  { id: 'debug', label: '3. Debug Mode', desc: 'Xatoliklarni (bug) aniqlash va tuzatish bo\'yicha maslahatlar', icon: Bug, color: 'text-rose-400' },
+  { id: 'hint', label: '4. Hint Mode', desc: 'Tayyor koddansiz, ketma-ket yo\'naltiruvchi maslahatlar', icon: Lightbulb, color: 'text-amber-400' },
+  { id: 'challenge', label: '5. Challenge Mode', desc: 'Amaliy topshiriqlar, kod sinovlari va algoritmik masalalar', icon: Award, color: 'text-ai' },
 ];
 
 export const MentorPage: React.FC = () => {
@@ -306,7 +306,7 @@ Qanday IT masalasi ustida ishlaymiz?`,
   return (
     <div className="h-[calc(100vh-8.5rem)] flex flex-col md:flex-row gap-4 pb-4">
       {/* LEFT: Conversation History Sidebar */}
-      <div className="w-full md:w-64 bg-card border border-border rounded-3xl p-3 flex flex-col justify-between shrink-0 shadow-sm">
+      <div className="w-full md:w-64 bg-card border border-border rounded-xl p-3 flex flex-col justify-between shrink-0 shadow-sm">
         <div className="space-y-3">
           {/* New Chat Button */}
           <button
@@ -373,7 +373,7 @@ Qanday IT masalasi ustida ishlaymiz?`,
       </div>
 
       {/* CENTER: Main Chat View */}
-      <div className="flex-1 bg-card border border-border rounded-3xl flex flex-col justify-between overflow-hidden shadow-sm relative">
+      <div className="flex-1 bg-card border border-border rounded-xl flex flex-col justify-between overflow-hidden shadow-sm relative">
         {/* Settings Overlay Drawer */}
         {showSettings && (
           <div className="absolute top-0 left-0 right-0 z-30 p-4 bg-card/95 backdrop-blur-md border-b border-border space-y-3 animate-in slide-in-from-top-3">
@@ -532,7 +532,7 @@ Qanday IT masalasi ustida ishlaymiz?`,
               </div>
 
               <div
-                className={`max-w-[92%] sm:max-w-[85%] rounded-3xl p-4 sm:p-5 text-xs sm:text-sm leading-relaxed ${
+                className={`max-w-[92%] sm:max-w-[85%] rounded-xl p-4 sm:p-5 text-xs sm:text-sm leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-cyan-500 text-slate-950 font-medium rounded-tr-none shadow-sm'
                     : 'bg-muted/40 text-foreground border border-border/80 rounded-tl-none shadow-sm space-y-4'

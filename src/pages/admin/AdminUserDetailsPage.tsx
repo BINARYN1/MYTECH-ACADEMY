@@ -149,7 +149,7 @@ export const AdminUserDetailsPage: React.FC = () => {
       </div>
 
       {/* Main Profile Header Card */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-black text-2xl shadow-inner">
             {user.username.charAt(0).toUpperCase()}
@@ -233,7 +233,7 @@ export const AdminUserDetailsPage: React.FC = () => {
       {/* Profile Details & Metadata */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* System Attributes */}
-        <div className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
           <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />
             <span>Tizim va Ta'lim Sozlamalari</span>
@@ -284,7 +284,7 @@ export const AdminUserDetailsPage: React.FC = () => {
         </div>
 
         {/* Security & Privacy Card */}
-        <div className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-3">
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-3">
           <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
             <Shield className="w-4 h-4 text-emerald-500" />
             <span>Xavfsizlik va Maxfiylik Kafolati</span>
@@ -301,7 +301,7 @@ export const AdminUserDetailsPage: React.FC = () => {
       </div>
 
       {/* Recent Activity Timeline */}
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="font-bold text-sm text-foreground flex items-center gap-2 mb-4">
           <Activity className="w-4 h-4 text-primary" />
           <span>Talabaning Oxirgi Faoliyatlari (Activity Stream)</span>

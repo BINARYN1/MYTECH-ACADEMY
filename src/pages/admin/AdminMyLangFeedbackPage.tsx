@@ -126,7 +126,7 @@ export const AdminMyLangFeedbackPage: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-6 sm:p-8 rounded-xl bg-card border border-border shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary text-xs font-mono font-semibold">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -300,7 +300,7 @@ export const AdminMyLangFeedbackPage: React.FC = () => {
       {/* Edit Status Modal */}
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-card border border-border rounded-3xl p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md bg-card border border-border rounded-xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-black text-foreground">
                 Xabar holatini yangilash

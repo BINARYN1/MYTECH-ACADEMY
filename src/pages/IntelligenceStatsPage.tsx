@@ -69,7 +69,7 @@ export const IntelligenceStatsPage: React.FC = () => {
           <div className="h-5 w-[1px] bg-border hidden sm:block" />
 
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
               <Brain className="w-5 h-5" />
             </div>
             <div>
@@ -360,8 +360,8 @@ export const IntelligenceStatsPage: React.FC = () => {
 
       {/* Certificate Modal */}
       {showCertificateModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl max-w-lg w-full p-6 space-y-5 shadow-lg relative">
             <div className="text-center space-y-2 border-b border-border pb-4">
               <div className="w-12 h-12 rounded-2xl bg-primary mx-auto flex items-center justify-center text-primary-foreground font-black text-xl shadow-md">
                 M

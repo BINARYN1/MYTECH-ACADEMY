@@ -76,7 +76,7 @@ export const AdminCoursesPage: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-card border border-border rounded-3xl p-6 shadow-sm">
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         <h3 className="font-bold text-sm text-foreground mb-4">
           Kurslar Bo'yicha Progress Statistikalari
         </h3>

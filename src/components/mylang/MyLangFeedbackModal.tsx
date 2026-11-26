@@ -65,7 +65,7 @@ export const MyLangFeedbackModal: React.FC<MyLangFeedbackModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-card border border-border rounded-3xl p-6 shadow-2xl relative">
+      <div className="w-full max-w-lg bg-card border border-border rounded-xl p-6 shadow-2xl relative">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-xl hover:bg-muted text-muted-foreground hover:text-foreground transition"

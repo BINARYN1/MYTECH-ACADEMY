@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --config vite.config.mjs",
-    "build": "tsc --noEmit && vite build --config vite.config.mjs",
-    "preview": "vite preview --config vite.config.mjs"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@react-three/drei": "^9.117.0",

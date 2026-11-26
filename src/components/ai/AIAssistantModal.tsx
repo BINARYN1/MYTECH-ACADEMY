@@ -126,7 +126,7 @@ Qanday savolingiz bor?`,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-card border border-border rounded-3xl shadow-2xl flex flex-col h-[640px] overflow-hidden">
+      <div className="w-full max-w-2xl bg-card border border-border rounded-xl shadow-2xl flex flex-col h-[640px] overflow-hidden">
         {/* Header */}
         <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">
           <div className="flex items-center gap-3">

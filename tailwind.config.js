@@ -41,18 +41,28 @@ export default {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
+        sidebar: '#0E1420',
+        surface: '#111A29',
+        elevated: '#151E2C',
+        ai: '#B9A2FF',
+        success: '#C7F36B',
+        universe: {
+          bg: '#080B12',
+          sidebar: '#0E1420',
+          surface: '#111A29',
+          elevated: '#151E2C',
+          primary: '#8AB4FF',
+          ai: '#B9A2FF',
+          success: '#C7F36B',
+          text: '#F3F6FC',
+          muted: '#9AA8BD',
+          border: '#253148'
+        },
         brand: {
           50: '#f0fdf4',
-          500: '#06b6d4',
-          600: '#0891b2',
-          900: '#164e63'
-        },
-        cyber: {
-          blue: '#00f0ff',
-          neon: '#0df09b',
-          purple: '#8b5cf6',
-          amber: '#f59e0b',
-          rose: '#f43f5e'
+          500: '#8AB4FF',
+          600: '#6A9EFF',
+          900: '#111A29'
         }
       },
       borderRadius: {

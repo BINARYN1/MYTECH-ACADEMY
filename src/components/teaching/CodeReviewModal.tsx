@@ -54,7 +54,7 @@ export const CodeReviewModal: React.FC<CodeReviewModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl h-[92vh] bg-card border border-border rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-5xl h-[92vh] bg-card border border-border rounded-xl shadow-2xl flex flex-col overflow-hidden">
         
         {/* Top Header */}
         <div className="p-4 sm:p-5 border-b border-border flex items-center justify-between gap-4 bg-muted/20">

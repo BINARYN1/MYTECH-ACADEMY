@@ -208,8 +208,8 @@ export const PronunciationTrainer: React.FC<PronunciationTrainerProps> = ({
           onClick={isListening ? stopRecording : startRecording}
           className={`px-6 py-3.5 rounded-full font-bold text-sm flex items-center gap-3 transition shadow-xl ${
             isListening
-              ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse shadow-rose-600/30'
-              : 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-cyan-500/20 hover:scale-105'
+              ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse shadow-sm'
+              : 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm'
           }`}
         >
           {isListening ? (

@@ -289,7 +289,7 @@ export const AdminAIManagementPage: React.FC = () => {
           {/* Main 3D Studio & Live Character Inspector */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* 3D Canvas Stage (7 Cols) */}
-            <div className="lg:col-span-7 rounded-3xl bg-card border border-border p-5 shadow-sm flex flex-col space-y-4">
+            <div className="lg:col-span-7 rounded-xl bg-card border border-border p-5 shadow-sm flex flex-col space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div
@@ -391,7 +391,7 @@ export const AdminAIManagementPage: React.FC = () => {
             {/* Technical Specs & Live Sandbox (5 Cols) */}
             <div className="lg:col-span-5 flex flex-col space-y-4">
               {/* Specs Card */}
-              <div className="p-5 rounded-3xl bg-card border border-border shadow-sm space-y-3">
+              <div className="p-5 rounded-xl bg-card border border-border shadow-sm space-y-3">
                 <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-muted-foreground">
                   Model Parametrlari & Imkoniyatlari
                 </h3>
@@ -431,7 +431,7 @@ export const AdminAIManagementPage: React.FC = () => {
               </div>
 
               {/* Admin Test Sandbox */}
-              <div className="p-5 rounded-3xl bg-card border border-border shadow-sm flex-1 flex flex-col space-y-3">
+              <div className="p-5 rounded-xl bg-card border border-border shadow-sm flex-1 flex flex-col space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-amber-500" />
@@ -482,7 +482,7 @@ export const AdminAIManagementPage: React.FC = () => {
       {/* TAB 2: MODEL COMPARISON MATRIX */}
       {/* ==================================================================== */}
       {activeTab === 'compare' && (
-        <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm p-6 space-y-6">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm p-6 space-y-6">
           <div>
             <h3 className="text-base font-bold text-foreground">
               Barcha 5 ta AI Modelini Qiyosiy Tahlili
@@ -643,7 +643,7 @@ export const AdminAIManagementPage: React.FC = () => {
           )}
 
           {/* Controls Bar */}
-          <div className="p-4 rounded-3xl bg-card border border-border flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-card border border-border flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-72">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -681,7 +681,7 @@ export const AdminAIManagementPage: React.FC = () => {
           </div>
 
           {/* Users Table */}
-          <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
+          <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-muted/50 border-b border-border text-muted-foreground font-mono uppercase text-[10px]">
@@ -800,7 +800,7 @@ export const AdminAIManagementPage: React.FC = () => {
               return (
                 <div
                   key={tier}
-                  className="p-4 rounded-3xl bg-card border border-border shadow-xs space-y-3"
+                  className="p-4 rounded-xl bg-card border border-border shadow-xs space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <span
@@ -962,7 +962,7 @@ export const AdminAIManagementPage: React.FC = () => {
           </div>
 
           {/* Fullscreen 3D Viewport */}
-          <div className="flex-1 w-full relative mt-4 rounded-3xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
+          <div className="flex-1 w-full relative mt-4 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shadow-2xl">
             <AITierCanvas
               tier={selectedTier}
               state={characterState}
