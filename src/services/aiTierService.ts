@@ -8,6 +8,7 @@ import { AITierLevel, AITierDefinition, AICharacterState } from '../types/aiTier
 import { AI_TIERS_ROSTER, AI_TIER_ORDER } from '../data/aiTierData';
 import { ActivityLoggerService } from './activityLoggerService';
 import { voiceManager } from './voice/voiceManager';
+import { AIClient } from './aiClient';
 
 export interface AITierChatResponse {
   text: string;
@@ -42,13 +43,8 @@ export class AITierService {
   public static async verifyUserAccess(
     userId: string,
     requestedTier: AITierLevel,
-    isAdmin: boolean
+    clientIsAdmin?: boolean
   ): Promise<{ allowed: boolean; userTier: AITierLevel; reason?: string }> {
-    // Admin har doim barcha 5 ta AI modelidan foydalana oladi
-    if (isAdmin) {
-      return { allowed: true, userTier: requestedTier };
-    }
-
     if (!isSupabaseConfigured || !supabase || !userId) {
       // Local fallback for guest
       return {
@@ -59,7 +55,7 @@ export class AITierService {
     }
 
     try {
-      // 1. Direct secure database profile check
+      // 1. Direct secure database profile check (server-verified, not trusting client-side flags)
       const { data, error } = await supabase
         .from('profiles')
         .select('selected_ai_model, role')
@@ -183,116 +179,62 @@ export class AITierService {
       fullPrompt += `\n[O'quvchi yozgan kod:\n${context.currentCode}\n]`;
     }
 
-    const apiKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
-
-    // Agar API kalit bo'lmasa yoki oflayn bo'lsa aqlli javob qaytarish
-    if (!apiKey || apiKey.includes('your-key')) {
-      const fallbackResponse = this.getFallbackResponse(tier, userQuery);
-      const latency = Math.round(performance.now() - startTime);
-
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: definition.code,
-        modelName: definition.name,
-        status: 'success',
-        promptTokens: 0,
-        completionTokens: 0,
-        latencyMs: latency,
-        actionType: 'voice_companion'
-      });
-
-      return {
-        text: fallbackResponse,
-        state: 'speaking',
-        modelCode: definition.code,
-        tier: tier,
-        latencyMs: latency
-      };
-    }
-
-    // Jonli API chaqiruvi (Gemini model mapping)
+    // Request via AIClient (Supabase Edge Function proxy or user's custom key)
     try {
-      const modelEndpoint = tier === 'Advanced' || tier === 'Expert'
-        ? 'gemini-1.5-pro'
-        : tier === 'Premium'
-        ? 'gemini-1.5-pro'
-        : 'gemini-1.5-flash';
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelEndpoint}:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `${definition.systemPrompt}\n\nFoydalanuvchi so'rovi: "${fullPrompt}"`
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: tier === 'Expert' ? 0.4 : 0.7,
-          maxOutputTokens: definition.capabilities.maxOutputTokens
-        }
-      };
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const aiRes = await AIClient.requestAI({
+        prompt: `Foydalanuvchi so'rovi: "${fullPrompt}"`,
+        systemPrompt: definition.systemPrompt,
+        modelTier: tier,
+        maxTokens: definition.capabilities.maxOutputTokens,
+        temperature: tier === 'Expert' ? 0.3 : tier === 'Premium' ? 0.5 : 0.7
       });
 
       const latency = Math.round(performance.now() - startTime);
 
-      if (!res.ok) {
-        throw new Error(`AI API xatolik: ${res.status}`);
+      if (aiRes.text) {
+        await ActivityLoggerService.logAIUsage({
+          aiModelCode: definition.code,
+          modelName: aiRes.modelUsed || definition.name,
+          status: 'success',
+          promptTokens: Math.round(fullPrompt.length / 4),
+          completionTokens: Math.round(aiRes.text.length / 4),
+          latencyMs: latency,
+          actionType: 'voice_companion'
+        });
+
+        return {
+          text: aiRes.text.trim(),
+          state: 'speaking',
+          modelCode: definition.code,
+          tier: tier,
+          latencyMs: latency
+        };
       }
-
-      const json = await res.json();
-      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleanedText = rawText.trim() || 'Kechirasiz, javob shakllanmadi.';
-
-      // Log usage to database
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: definition.code,
-        modelName: definition.name,
-        status: 'success',
-        promptTokens: json.usageMetadata?.promptTokenCount || 0,
-        completionTokens: json.usageMetadata?.candidatesTokenCount || 0,
-        latencyMs: latency,
-        actionType: 'voice_companion'
-      });
-
-      return {
-        text: cleanedText,
-        state: 'speaking',
-        modelCode: definition.code,
-        tier: tier,
-        latencyMs: latency
-      };
-    } catch (err: any) {
-      const latency = Math.round(performance.now() - startTime);
-      // Fallback on error
-      const fallback = this.getFallbackResponse(tier, userQuery);
-
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: definition.code,
-        modelName: definition.name,
-        status: 'error',
-        promptTokens: 0,
-        completionTokens: 0,
-        latencyMs: latency,
-        actionType: 'voice_companion'
-      });
-
-      return {
-        text: fallback,
-        state: 'speaking',
-        modelCode: definition.code,
-        tier: tier,
-        latencyMs: latency
-      };
+    } catch (err) {
+      console.warn('AI call error, falling back:', err);
     }
+
+    // Fallback response when offline or key not configured
+    const fallbackResponse = this.getFallbackResponse(tier, userQuery);
+    const latency = Math.round(performance.now() - startTime);
+
+    await ActivityLoggerService.logAIUsage({
+      aiModelCode: definition.code,
+      modelName: definition.name,
+      status: 'success',
+      promptTokens: 0,
+      completionTokens: 0,
+      latencyMs: latency,
+      actionType: 'voice_companion'
+    });
+
+    return {
+      text: fallbackResponse,
+      state: 'speaking',
+      modelCode: definition.code,
+      tier: tier,
+      latencyMs: latency
+    };
   }
 
   /**

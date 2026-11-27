@@ -74,6 +74,7 @@ export const RoboticsProgrammingStation: React.FC<{
   const [activeTab, setActiveTab] = useState<'visual' | 'code' | 'pins'>('visual');
   const [copied, setCopied] = useState(false);
   const [editableCode, setEditableCode] = useState<string>('');
+  const lineNumbersRef = React.useRef<HTMLDivElement>(null);
 
   // Generate Arduino C++ Code from Visual Blocks
   const generateArduinoCode = (currentBlocks: VisualBlock[]): string => {
@@ -454,14 +455,22 @@ void stopMotors() {
           {/* Line-numbered Editor */}
           <div className="rounded-xl bg-[#080B12] border border-[#253148] overflow-hidden flex flex-col">
             <div className="flex overflow-auto relative font-mono text-xs max-h-[380px]">
-              <div className="w-10 py-3 bg-[#0E1420]/70 border-r border-[#253148] select-none text-right pr-2 text-[#9AA8BD]/50 shrink-0 font-mono text-[11px] leading-5">
-                {lineNumbers.map(n => (
-                  <div key={n}>{n}</div>
+              <div
+                ref={lineNumbersRef}
+                className="w-10 py-3 bg-[#0E1420]/70 border-r border-[#253148] select-none text-right pr-2 text-[#9AA8BD]/50 shrink-0 font-mono text-[11px] leading-5 overflow-hidden"
+              >
+                {lineNumbers.map((n) => (
+                  <div key={n} className="leading-5 h-5">{n}</div>
                 ))}
               </div>
               <textarea
                 value={editableCode}
-                onChange={e => setEditableCode(e.target.value)}
+                onChange={(e) => setEditableCode(e.target.value)}
+                onScroll={(e) => {
+                  if (lineNumbersRef.current) {
+                    lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop;
+                  }
+                }}
                 spellCheck={false}
                 className="flex-1 p-3 bg-transparent text-[#F3F6FC] font-mono text-xs leading-5 resize-none focus:outline-none border-none min-h-[360px]"
               />

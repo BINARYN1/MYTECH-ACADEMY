@@ -1,7 +1,7 @@
 -- ============================================================================
--- MYTECH ACADEMY — COMPLETE ONE-CLICK DATABASE SCHEMA & SUPER ADMIN SETUP
--- BARCHASINI BITTA FILEDA RUN QILISH UCHUN (Supabase SQL Editor)
--- Admin: malumotlar61@gmail.com | User ID: 86a9fd70-885e-4dd4-9215-a664603d519f
+-- MYTECH ACADEMY — COMPLETE ONE-CLICK DATABASE SCHEMA ROLLUP (Supabase SQL Editor)
+-- NOTE: For Supabase CLI migrations, use sequential files: 001, 002, 003, 004.
+-- This file is a monolithic rollup convenience script for empty databases.
 -- ============================================================================
 
 -- 0. EXTENSIONS

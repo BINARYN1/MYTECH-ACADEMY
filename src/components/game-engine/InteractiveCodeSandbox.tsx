@@ -44,6 +44,7 @@ export const InteractiveCodeSandbox: React.FC<InteractiveCodeSandboxProps> = ({
   const [activeTab, setActiveTab] = useState<'editor' | 'preview'>('editor');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const lineNumbersRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setCode(initialCode);
@@ -247,9 +248,12 @@ export const InteractiveCodeSandbox: React.FC<InteractiveCodeSandboxProps> = ({
         <div className={`flex flex-col bg-[#080B12] ${showPreview && activeTab === 'preview' ? 'hidden lg:flex' : 'flex'}`}>
           <div className="flex flex-1 overflow-auto relative font-mono text-xs">
             {/* Line Numbers */}
-            <div className="w-10 py-3 bg-[#0E1420]/60 border-r border-[#253148] select-none text-right pr-2 text-[#9AA8BD]/50 shrink-0 font-mono text-[11px] leading-5">
-              {lineNumbers.map(n => (
-                <div key={n}>{n}</div>
+            <div
+              ref={lineNumbersRef}
+              className="w-10 py-3 bg-[#0E1420]/60 border-r border-[#253148] select-none text-right pr-2 text-[#9AA8BD]/50 shrink-0 font-mono text-[11px] leading-5 overflow-hidden"
+            >
+              {lineNumbers.map((n) => (
+                <div key={n} className="leading-5 h-5">{n}</div>
               ))}
             </div>
 
@@ -259,6 +263,11 @@ export const InteractiveCodeSandbox: React.FC<InteractiveCodeSandboxProps> = ({
               value={code}
               onChange={handleCodeChange}
               onKeyDown={handleKeyDown}
+              onScroll={(e) => {
+                if (lineNumbersRef.current) {
+                  lineNumbersRef.current.scrollTop = e.currentTarget.scrollTop;
+                }
+              }}
               readOnly={readOnly}
               spellCheck={false}
               placeholder="HTML kodingizni shu yerga yozing..."

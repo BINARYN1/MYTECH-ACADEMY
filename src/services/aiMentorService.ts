@@ -10,6 +10,9 @@ import {
   InteractiveCodeAnalysis, 
   MentorStatus 
 } from '../types/mentor';
+import { AIClient } from './aiClient';
+import { CentralAIBrain } from './ai/centralAIBrain';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 const GEMINI_STORAGE_KEY = 'mytech_gemini_key';
 
@@ -18,35 +21,30 @@ export class AIMentorService {
    * Foydalanuvchi yoki muhit (.env) dan API kalitini olish
    */
   public static getApiKey(): string {
-    const userKey = localStorage.getItem(GEMINI_STORAGE_KEY)?.trim();
-    if (userKey) return userKey;
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
-    if (envKey && !envKey.includes('your-key')) return envKey;
-    return '';
+    return AIClient.getUserCustomKey();
   }
 
   /**
    * API kaliti mavjudligi va holatini tekshirish
    */
   public static getStatus(): MentorStatus {
-    const userKey = localStorage.getItem(GEMINI_STORAGE_KEY)?.trim();
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
+    const userKey = this.getApiKey();
 
     if (userKey) {
       return {
         isConfigured: true,
         source: 'user',
-        modelName: 'Gemini 3.8 Flash (Shaxsiy Kalit)',
+        modelName: 'Google Gemini (Shaxsiy Kalit)',
         message: 'Shaxsiy Google Gemini API kaliti faol. Jonli AI ulanishi o\'rnatilgan.'
       };
     }
 
-    if (envKey && !envKey.includes('your-key')) {
+    if (isSupabaseConfigured) {
       return {
         isConfigured: true,
         source: 'env',
-        modelName: 'Gemini 3.8 Flash (.env Kaliti)',
-        message: 'Tizimning rasmiy Google Gemini API kaliti faol. Jonli AI ulanishi o\'rnatilgan.'
+        modelName: 'MYTECH Cloud AI Proxy',
+        message: 'Xavfsiz Server/Edge AI proksisi orqali jonli AI xizmati sozlangan.'
       };
     }
 
@@ -54,7 +52,7 @@ export class AIMentorService {
       isConfigured: false,
       source: 'offline',
       modelName: 'Offline Intellektual Mentor',
-      message: 'API kaliti ulanmagan. Tizim mahalliy intellektual bazada ishlamoqda. To\'liq jonli AI uchun kalit kiriting.'
+      message: 'API kaliti ulanmagan. Tizim mahalliy intellektual bazada ishlamoqda. To\'liq jonli AI uchun Settings bo\'limida kalit kiriting.'
     };
   }
 
@@ -140,60 +138,21 @@ ${socraticGuideline}`;
     isSocratic: boolean = false,
     history: { sender: 'user' | 'mentor'; content: string }[] = []
   ): Promise<string> {
-    const apiKey = this.getApiKey();
-
-    if (apiKey) {
-      try {
-        const systemPrompt = this.getSystemInstruction(mode, isSocratic);
-        const modelNames = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
-        let lastError: any = null;
-
-        for (const model of modelNames) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-            const contents: any[] = [];
-
-            contents.push({
-              role: 'user',
-              parts: [{ text: `Tizim yo'riqnomasi: ${systemPrompt}\n\nFoydalanuvchi so'rovi: ${userQuery}` }]
-            });
-
-            const response = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents,
-                generationConfig: {
-                  temperature: 0.7,
-                  maxOutputTokens: 2048,
-                }
-              })
-            });
-
-            const data = await response.json();
-            if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-              return data.candidates[0].content.parts[0].text;
-            }
-
-            if (data?.error) {
-              lastError = data.error;
-              continue;
-            }
-          } catch (e) {
-            lastError = e;
-            continue;
-          }
+    try {
+      const isCodingMode = mode === 'code_review' || mode === 'debug';
+      const brainRes = await CentralAIBrain.queryBrain({
+        query: userQuery,
+        domain: isCodingMode ? 'coding' : 'pedagogy',
+        context: {
+          customInstructions: this.getSystemInstruction(mode, isSocratic)
         }
+      });
 
-        if (lastError) {
-          return `Google Gemini API bilan ulanishda vaqtinchalik muammo yuz berdi (${lastError.message || 'Error'}).
-Quyida MYTECH AI Mentorining intellektual tahlili taqdim etiladi:
-
-${this.generateIntelligentOfflineResponse(userQuery, mode, isSocratic)}`;
-        }
-      } catch (err) {
-        console.error('Gemini error:', err);
+      if (brainRes.text) {
+        return brainRes.text;
       }
+    } catch (err) {
+      console.warn('Central AI Brain mentor call failed, switching to local offline response:', err);
     }
 
     return this.generateIntelligentOfflineResponse(userQuery, mode, isSocratic);

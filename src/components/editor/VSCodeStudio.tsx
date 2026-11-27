@@ -34,13 +34,16 @@ import {
   Columns,
   RefreshCw,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  GitBranch,
+  GitCommit
 } from 'lucide-react';
 import { MonacoCodeEditor } from './MonacoCodeEditor';
 import { useTheme } from '../../context/ThemeContext';
 import { useConfirm, useToast } from '../../context/ModalContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useProgress } from '../../context/ProgressContext';
+import { CodeEvaluationEngine, CodeEvaluationReport } from '../../services/ai/codeEvaluationEngine';
 
 export interface ProjectFile {
   id: string;
@@ -339,8 +342,8 @@ export const VSCodeStudio: React.FC<{
   // State: Mobile responsive navigation tab ('files' | 'editor' | 'preview' | 'terminal')
   const [mobileTab, setMobileTab] = useState<'files' | 'editor' | 'preview' | 'terminal'>('editor');
 
-  // State: Bottom panel (terminal / output / problems / sql / preview)
-  const [bottomPanelTab, setBottomPanelTab] = useState<'preview' | 'terminal' | 'output' | 'problems' | 'sql'>('terminal');
+  // State: Bottom panel (terminal / output / problems / sql / preview / audit)
+  const [bottomPanelTab, setBottomPanelTab] = useState<'preview' | 'terminal' | 'output' | 'problems' | 'sql' | 'audit'>('terminal');
   const [bottomPanelOpen, setBottomPanelOpen] = useState(false);
 
   // State: Teaching mode toggle
@@ -354,13 +357,35 @@ export const VSCodeStudio: React.FC<{
 
   // State: Terminal logs & execution output
   const [terminalLogs, setTerminalLogs] = useState<string[]>([
-    'MYTECH Terminal v2.5 (Open Source Client Engine)',
-    'Tizim tayyor. "Ishga tushirish" tugmasini bosing yoki kodni tahrirlang.'
+    'MYTECH Terminal & Git Shell v3.0 (Linux/Git Emulation Engine)',
+    'Buyruqlarni kiritish uchun pastdagi maydonga yozing. Masalan: "help", "ls", "git status", "audit".'
   ]);
   const [outputLogs, setOutputLogs] = useState<string>('');
   const [sqlResults, setSqlResults] = useState<any[]>([]);
   const [apiResponse, setApiResponse] = useState<string>('');
   const [isExecuting, setIsExecuting] = useState(false);
+
+  // State: Virtual Git System
+  const [gitBranch, setGitBranch] = useState<string>('main');
+  const [gitBranches, setGitBranches] = useState<string[]>(['main', 'feature/design-update']);
+  const [gitStagedFiles, setGitStagedFiles] = useState<string[]>([]);
+  const [gitCommits, setGitCommits] = useState<Array<{ hash: string; message: string; timestamp: string; files: string[] }>>([
+    {
+      hash: '9a4c1f2',
+      message: 'Initial commit: MYTECH workspace scaffold',
+      timestamp: '2026-11-27 10:00:00',
+      files: ['index.html', 'style.css', 'script.js']
+    }
+  ]);
+
+  // State: Terminal command line input
+  const [commandInput, setCommandInput] = useState('');
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number>(-1);
+
+  // State: AI Code Quality Audit
+  const [auditReport, setAuditReport] = useState<CodeEvaluationReport | null>(null);
+  const [isAuditing, setIsAuditing] = useState(false);
 
   // Auto-load project if opened with ?project=ID from Portfolio
   useEffect(() => {
@@ -629,6 +654,292 @@ export const VSCodeStudio: React.FC<{
     setIsExecuting(false);
   };
 
+  // AI Code Evaluation & Quality Audit
+  const handleAuditCode = async () => {
+    if (!activeFile) return;
+    setIsAuditing(true);
+    setBottomPanelOpen(true);
+    setBottomPanelTab('audit');
+    setTerminalLogs(prev => [
+      ...prev,
+      `[AI Audit] "${activeFile.name}" kod sifati, unumdorligi va xavfsizligi tekshirilmoqda...`
+    ]);
+
+    try {
+      const report = await CodeEvaluationEngine.evaluateCode(activeFile.content, activeFile.language);
+      setAuditReport(report);
+      setTerminalLogs(prev => [
+        ...prev,
+        `[AI Audit Yakunlandi] Baho: ${report.grade} (${report.score.totalScore}/100 ball) — ${report.passed ? 'PASSED' : 'TUZATISH TAVSIYA ETILADI'}`
+      ]);
+    } catch (err: any) {
+      setTerminalLogs(prev => [...prev, `[AI Audit Xatoligi] ${err.message}`]);
+    } finally {
+      setIsAuditing(false);
+    }
+  };
+
+  // Virtual Terminal Command Dispatcher
+  const handleCommandSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const raw = commandInput.trim();
+    if (!raw) return;
+
+    setCommandHistory(prev => [...prev, raw]);
+    setHistoryIndex(-1);
+    setCommandInput('');
+
+    setTerminalLogs(prev => [...prev, `${gitBranch} $ ${raw}`]);
+
+    const parts = raw.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const args = parts.slice(1);
+
+    switch (cmd) {
+      case 'clear':
+      case 'cls':
+        setTerminalLogs([]);
+        break;
+
+      case 'help':
+        setTerminalLogs(prev => [
+          ...prev,
+          'MYTECH Terminal & Git CLI Buyruqlar Ro\'yxati:',
+          '  ls, dir                 - Loyihadagi fayllar ro\'yxati va holati',
+          '  cat <fayl>              - Fayl tarkibini terminalda ko\'rish',
+          '  touch <fayl>            - Yangi fayl yaratish',
+          '  rm <fayl>               - Faylni o\'chirish',
+          '  clear                   - Terminal oynasini tozalash',
+          '  git status              - Branch va o\'zgarishlar holatini tekshirish',
+          '  git add <fayl|.>        - Faylni commit uchun sahnaga olish',
+          '  git commit -m "<matn>"  - Sahnadagi o\'zgarishlarni commit qilish',
+          '  git branch [nom]        - Branchlar ro\'yxati yoki yangi branch',
+          '  git checkout <branch>   - Boshqa branchga o\'tish',
+          '  git log                 - Commitlar tarixi',
+          '  audit, eval             - Faol fayl bo\'yicha AI kod sifati auditi',
+          '  run                     - Faol faylni ishga tushirish'
+        ]);
+        break;
+
+      case 'ls':
+      case 'dir':
+        setTerminalLogs(prev => [
+          ...prev,
+          ...files.map(f => {
+            const size = new Blob([f.content]).size;
+            const isStaged = gitStagedFiles.includes(f.name);
+            const statusStr = f.isDirty ? (isStaged ? '[o\'zgargan, staged]' : '[o\'zgargan, not staged]') : '[saqlangan]';
+            return `  ${f.name.padEnd(16)} (${f.language.toUpperCase()}, ${size} B) ${statusStr}`;
+          })
+        ]);
+        break;
+
+      case 'cat':
+        if (!args[0]) {
+          setTerminalLogs(prev => [...prev, 'Xato: Fayl nomini kiriting. Masalan: cat index.html']);
+        } else {
+          const target = files.find(f => f.name.toLowerCase() === args[0].toLowerCase());
+          if (target) {
+            setTerminalLogs(prev => [...prev, `--- ${target.name} ---`, ...target.content.split('\n')]);
+          } else {
+            setTerminalLogs(prev => [...prev, `Xato: "${args[0]}" nomli fayl topilmadi.`]);
+          }
+        }
+        break;
+
+      case 'touch':
+        if (!args[0]) {
+          setTerminalLogs(prev => [...prev, 'Xato: Yangi fayl nomini kiriting. Masalan: touch app.js']);
+        } else {
+          const name = args[0];
+          if (files.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+            setTerminalLogs(prev => [...prev, `Xato: "${name}" nomli fayl allaqachon mavjud.`]);
+          } else {
+            const ext = name.split('.').pop()?.toLowerCase() || 'js';
+            const langMap: Record<string, string> = { html: 'html', css: 'css', js: 'javascript', ts: 'typescript', py: 'python', sql: 'sql', json: 'json', md: 'markdown' };
+            const created: ProjectFile = {
+              id: `file-${Date.now()}`,
+              name,
+              language: langMap[ext] || 'javascript',
+              content: `// ${name}\n`
+            };
+            setFiles(prev => [...prev, created]);
+            setOpenTabIds(prev => [...prev, created.id]);
+            setActiveFileId(created.id);
+            setTerminalLogs(prev => [...prev, `Yangi fayl yaratildi: ${name}`]);
+          }
+        }
+        break;
+
+      case 'rm':
+        if (!args[0]) {
+          setTerminalLogs(prev => [...prev, 'Xato: O\'chiriladigan fayl nomini kiriting.']);
+        } else if (files.length <= 1) {
+          setTerminalLogs(prev => [...prev, 'Xato: Loyihadagi oxirgi faylni o\'chirib bo\'lmaydi.']);
+        } else {
+          const target = files.find(f => f.name.toLowerCase() === args[0].toLowerCase());
+          if (target) {
+            setFiles(prev => prev.filter(f => f.id !== target.id));
+            setOpenTabIds(prev => prev.filter(t => t !== target.id));
+            if (activeFileId === target.id) {
+              const remaining = files.filter(f => f.id !== target.id);
+              setActiveFileId(remaining[0]?.id || '');
+            }
+            setTerminalLogs(prev => [...prev, `Fayl o'chirildi: ${target.name}`]);
+          } else {
+            setTerminalLogs(prev => [...prev, `Xato: "${args[0]}" topilmadi.`]);
+          }
+        }
+        break;
+
+      case 'git': {
+        const sub = args[0]?.toLowerCase();
+        if (!sub || sub === 'status') {
+          const dirtyFiles = files.filter(f => f.isDirty && !gitStagedFiles.includes(f.name));
+          const staged = gitStagedFiles;
+          const lines = [
+            `On branch ${gitBranch}`,
+            `Your branch is up to date with 'origin/${gitBranch}'.`,
+            ''
+          ];
+          if (staged.length > 0) {
+            lines.push('Changes to be committed:');
+            lines.push('  (use "git reset <file>..." to unstage)');
+            staged.forEach(f => lines.push(`\tnew file/modified: ${f}`));
+            lines.push('');
+          }
+          if (dirtyFiles.length > 0) {
+            lines.push('Changes not staged for commit:');
+            lines.push('  (use "git add <file>..." to update what will be committed)');
+            dirtyFiles.forEach(f => lines.push(`\tmodified: ${f.name}`));
+            lines.push('');
+          }
+          if (staged.length === 0 && dirtyFiles.length === 0) {
+            lines.push('nothing to commit, working tree clean');
+          }
+          setTerminalLogs(prev => [...prev, ...lines]);
+        } else if (sub === 'add') {
+          const target = args[1];
+          if (!target) {
+            setTerminalLogs(prev => [...prev, 'Foydalanish: git add <fayl> yoki git add .']);
+          } else if (target === '.' || target === '-A' || target === '*') {
+            setGitStagedFiles(files.map(f => f.name));
+            setTerminalLogs(prev => [...prev, `${files.length} ta fayl sahnalashtirildi (staged).`]);
+          } else {
+            const found = files.find(f => f.name.toLowerCase() === target.toLowerCase());
+            if (found) {
+              setGitStagedFiles(prev => Array.from(new Set([...prev, found.name])));
+              setTerminalLogs(prev => [...prev, `"${found.name}" sahnaga qo'shildi (staged).`]);
+            } else {
+              setTerminalLogs(prev => [...prev, `Xato: "${target}" nomli fayl topilmadi.`]);
+            }
+          }
+        } else if (sub === 'commit') {
+          if (gitStagedFiles.length === 0) {
+            setTerminalLogs(prev => [...prev, 'no changes added to commit (use "git add")']);
+          } else {
+            let msg = 'Updated project files';
+            const mIdx = args.indexOf('-m');
+            if (mIdx !== -1 && args[mIdx + 1]) {
+              msg = args.slice(mIdx + 1).join(' ').replace(/^["']|["']$/g, '');
+            }
+            const hash = Math.random().toString(16).substring(2, 9);
+            const newCommit = {
+              hash,
+              message: msg,
+              timestamp: new Date().toLocaleTimeString(),
+              files: [...gitStagedFiles]
+            };
+            setGitCommits(prev => [newCommit, ...prev]);
+            setGitStagedFiles([]);
+            setFiles(prev => prev.map(f => ({ ...f, isDirty: false })));
+            setTerminalLogs(prev => [
+              ...prev,
+              `[${gitBranch} ${hash}] ${msg}`,
+              ` ${newCommit.files.length} files changed`
+            ]);
+            showToast(`Git commit muvaffaqiyatli: [${hash}]`, 'success');
+          }
+        } else if (sub === 'branch') {
+          const newBranch = args[1];
+          if (!newBranch) {
+            setTerminalLogs(prev => [
+              ...prev,
+              ...gitBranches.map(b => (b === gitBranch ? `* ${b}` : `  ${b}`))
+            ]);
+          } else {
+            if (gitBranches.includes(newBranch)) {
+              setTerminalLogs(prev => [...prev, `Xato: "${newBranch}" branchi allaqachon mavjud.`]);
+            } else {
+              setGitBranches(prev => [...prev, newBranch]);
+              setTerminalLogs(prev => [...prev, `Yangi branch yaratildi: ${newBranch}`]);
+            }
+          }
+        } else if (sub === 'checkout') {
+          const targetBranch = args[1];
+          if (!targetBranch) {
+            setTerminalLogs(prev => [...prev, 'Foydalanish: git checkout <branch_nomi>']);
+          } else if (targetBranch === '-b' && args[2]) {
+            const bName = args[2];
+            setGitBranches(prev => Array.from(new Set([...prev, bName])));
+            setGitBranch(bName);
+            setTerminalLogs(prev => [...prev, `Switched to a new branch '${bName}'`]);
+          } else if (gitBranches.includes(targetBranch)) {
+            setGitBranch(targetBranch);
+            setTerminalLogs(prev => [...prev, `Switched to branch '${targetBranch}'`]);
+          } else {
+            setTerminalLogs(prev => [...prev, `error: pathspec '${targetBranch}' did not match any branch`]);
+          }
+        } else if (sub === 'log') {
+          const lines = gitCommits.map(c => 
+            `commit ${c.hash} (${gitBranch})\nAuthor: Talaba <student@mytech.academy>\nDate:   ${c.timestamp}\n\n    ${c.message}\n`
+          );
+          setTerminalLogs(prev => [...prev, ...lines]);
+        } else {
+          setTerminalLogs(prev => [...prev, `git: '${sub}' noto'g'ri git buyrug'i. "help" ni yozing.`]);
+        }
+        break;
+      }
+
+      case 'audit':
+      case 'eval':
+        handleAuditCode();
+        break;
+
+      case 'run':
+        handleRunCode();
+        break;
+
+      default:
+        setTerminalLogs(prev => [
+          ...prev,
+          `Buyruq topilmadi: "${cmd}". Mavjud buyruqlarni ko'rish uchun "help" deb yozing.`
+        ]);
+        break;
+    }
+  };
+
+  const handleKeyDownTerminal = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (commandHistory.length === 0) return;
+      const nextIndex = historyIndex === -1 ? commandHistory.length - 1 : Math.max(0, historyIndex - 1);
+      setHistoryIndex(nextIndex);
+      setCommandInput(commandHistory[nextIndex] || '');
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIndex === -1) return;
+      const nextIndex = historyIndex + 1;
+      if (nextIndex >= commandHistory.length) {
+        setHistoryIndex(-1);
+        setCommandInput('');
+      } else {
+        setHistoryIndex(nextIndex);
+        setCommandInput(commandHistory[nextIndex] || '');
+      }
+    }
+  };
+
   // Generate robust, safe HTML5 preview bundle with console & error bridge
   const getPreviewBundle = () => {
     const rawHtml = files.find(f => f.name.endsWith('.html'))?.content || 
@@ -855,6 +1166,17 @@ export const VSCodeStudio: React.FC<{
             <Play className="w-3.5 h-3.5 fill-current" />
             <span className="hidden sm:inline">{isExecuting ? '...' : 'Ishga tushirish'}</span>
             <span className="sm:hidden font-mono">Run</span>
+          </button>
+
+          {/* AI Code Quality & Security Audit Button */}
+          <button
+            onClick={handleAuditCode}
+            disabled={isAuditing}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#151D2D] hover:bg-[#263244] text-[#8AB4FF] font-semibold text-xs border border-[#263244] shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+            title="AI Kod Sifati & Xavfsizlik Auditi"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-[#8AB4FF]" />
+            <span className="hidden sm:inline">{isAuditing ? 'Audit...' : 'Kod Sifati'}</span>
           </button>
 
           {/* Save Button */}
@@ -1357,6 +1679,18 @@ export const VSCodeStudio: React.FC<{
                   </button>
 
                   <button
+                    onClick={() => setBottomPanelTab('audit')}
+                    className={`px-3 py-1 text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 ${
+                      bottomPanelTab === 'audit' 
+                        ? 'text-[#06B6D4] border-b-2 border-[#06B6D4]' 
+                        : 'text-[#94A3B8] hover:text-[#F1F5F9]'
+                    }`}
+                  >
+                    <ShieldCheck className="w-3 h-3 text-[#8AB4FF]" />
+                    <span>Kod Sifati {auditReport ? `(${auditReport.score.totalScore}/100)` : ''}</span>
+                  </button>
+
+                  <button
                     onClick={() => setBottomPanelTab('output')}
                     className={`px-3 py-1 text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 ${
                       bottomPanelTab === 'output' 
@@ -1423,13 +1757,168 @@ export const VSCodeStudio: React.FC<{
                 )}
 
                 {bottomPanelTab === 'terminal' && (
-                  <div className="font-mono text-xs text-[#22C55E] space-y-1 p-2 select-text">
-                    {terminalLogs.map((log, i) => (
-                      <div key={i} className="leading-relaxed">
-                        <span className="text-[#94A3B8]">$ </span>
-                        {log}
+                  <div className="flex flex-col h-full font-mono text-xs">
+                    <div className="flex-1 text-[#22C55E] space-y-1 p-2 select-text overflow-y-auto">
+                      {terminalLogs.map((log, i) => (
+                        <div key={i} className="leading-relaxed">
+                          <span className="text-[#94A3B8]">$ </span>
+                          {log}
+                        </div>
+                      ))}
+                    </div>
+                    {/* Interactive Shell Input Prompt */}
+                    <form onSubmit={handleCommandSubmit} className="flex items-center gap-2 px-3 py-1.5 bg-[#111A29] border-t border-[#263244] shrink-0">
+                      <span className="text-[#06B6D4] font-mono text-xs flex items-center gap-1 select-none shrink-0 font-bold">
+                        <GitBranch className="w-3 h-3 text-[#06B6D4]" />
+                        <span>{gitBranch}</span>
+                        <span className="text-[#94A3B8]">$</span>
+                      </span>
+                      <input
+                        type="text"
+                        value={commandInput}
+                        onChange={(e) => setCommandInput(e.target.value)}
+                        onKeyDown={handleKeyDownTerminal}
+                        placeholder='Buyruq kiriting ("help", "git status", "ls", "audit")...'
+                        className="flex-1 bg-transparent text-[#22C55E] font-mono text-xs outline-none border-none placeholder:text-[#64748B]"
+                        autoComplete="off"
+                        spellCheck="false"
+                      />
+                      <button
+                        type="submit"
+                        className="px-2 py-0.5 rounded bg-[#263244] hover:bg-[#324158] text-[#94A3B8] hover:text-[#F1F5F9] text-[10px] font-mono transition-colors"
+                      >
+                        Enter
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {bottomPanelTab === 'audit' && (
+                  <div className="p-4 font-sans text-xs space-y-4 overflow-y-auto h-full">
+                    {auditReport ? (
+                      <div className="space-y-4">
+                        {/* Summary Header */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#151D2D] border border-[#263244]">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-mono font-bold text-lg border ${
+                              auditReport.grade === 'A+' || auditReport.grade === 'A'
+                                ? 'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30'
+                                : auditReport.grade === 'B'
+                                ? 'bg-[#8AB4FF]/15 text-[#8AB4FF] border-[#8AB4FF]/30'
+                                : 'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30'
+                            }`}>
+                              {auditReport.grade}
+                            </div>
+                            <div>
+                              <div className="font-bold text-[#F1F5F9] text-sm">
+                                AI Kod Sifati Auditi: {auditReport.score.totalScore} / 100 ball
+                              </div>
+                              <p className="text-[#94A3B8] text-xs">
+                                {auditReport.summary}
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={handleAuditCode}
+                            disabled={isAuditing}
+                            className="px-3 py-1.5 rounded-lg bg-[#8AB4FF] hover:bg-[#8AB4FF]/90 text-[#080B12] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <RefreshCw className={`w-3.5 h-3.5 ${isAuditing ? 'animate-spin' : ''}`} />
+                            <span>Qayta Tekshirish</span>
+                          </button>
+                        </div>
+
+                        {/* 5-Criteria Progress Bars */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                          <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#263244] space-y-1">
+                            <div className="flex justify-between text-[11px] font-mono text-[#94A3B8]">
+                              <span>To'g'rilik</span>
+                              <span className="text-[#F1F5F9] font-bold">{auditReport.score.correctness}/20</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-[#0B0F19] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#10B981] rounded-full" style={{ width: `${(auditReport.score.correctness / 20) * 100}%` }} />
+                            </div>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#263244] space-y-1">
+                            <div className="flex justify-between text-[11px] font-mono text-[#94A3B8]">
+                              <span>O'qilishi</span>
+                              <span className="text-[#F1F5F9] font-bold">{auditReport.score.readability}/20</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-[#0B0F19] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#38BDF8] rounded-full" style={{ width: `${(auditReport.score.readability / 20) * 100}%` }} />
+                            </div>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#263244] space-y-1">
+                            <div className="flex justify-between text-[11px] font-mono text-[#94A3B8]">
+                              <span>Unumdorlik</span>
+                              <span className="text-[#F1F5F9] font-bold">{auditReport.score.performance}/20</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-[#0B0F19] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#8B5CF6] rounded-full" style={{ width: `${(auditReport.score.performance / 20) * 100}%` }} />
+                            </div>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#263244] space-y-1">
+                            <div className="flex justify-between text-[11px] font-mono text-[#94A3B8]">
+                              <span>Xatolarni Ushlash</span>
+                              <span className="text-[#F1F5F9] font-bold">{auditReport.score.errorHandling}/20</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-[#0B0F19] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: `${(auditReport.score.errorHandling / 20) * 100}%` }} />
+                            </div>
+                          </div>
+
+                          <div className="p-2.5 rounded-lg bg-[#111A29] border border-[#263244] space-y-1">
+                            <div className="flex justify-between text-[11px] font-mono text-[#94A3B8]">
+                              <span>Standartlar</span>
+                              <span className="text-[#F1F5F9] font-bold">{auditReport.score.bestPractices}/20</span>
+                            </div>
+                            <div className="w-full h-1.5 bg-[#0B0F19] rounded-full overflow-hidden">
+                              <div className="h-full bg-[#EC4899] rounded-full" style={{ width: `${(auditReport.score.bestPractices / 20) * 100}%` }} />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Actionable Improvements List */}
+                        {auditReport.actionableImprovements.length > 0 && (
+                          <div className="p-3 rounded-xl bg-[#111A29] border border-[#263244] space-y-2">
+                            <div className="font-semibold text-[#8AB4FF] text-xs flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5" />
+                              <span>Tavsiya Etilgan Yaxshilanishlar:</span>
+                            </div>
+                            <ul className="space-y-1 text-xs text-[#F1F5F9]">
+                              {auditReport.actionableImprovements.map((imp, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <span className="text-[#8AB4FF] font-mono">•</span>
+                                  <span>{imp}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
-                    ))}
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-8 text-center space-y-3">
+                        <ShieldCheck className="w-8 h-8 text-[#8AB4FF]" />
+                        <div className="space-y-1">
+                          <h4 className="font-bold text-[#F1F5F9]">Kod Sifati Auditi Hali Bajarilmadi</h4>
+                          <p className="text-xs text-[#94A3B8] max-w-md">
+                            Faol fayldagi kodni sintaksis, xavfsizlik, unumdorlik va best practices bo'yicha tahlil qilish uchun tugmani bosing.
+                          </p>
+                        </div>
+                        <button
+                          onClick={handleAuditCode}
+                          disabled={isAuditing}
+                          className="px-4 py-2 rounded-lg bg-[#8AB4FF] hover:bg-[#8AB4FF]/90 text-[#080B12] font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <ShieldCheck className="w-4 h-4" />
+                          <span>{isAuditing ? 'Audit O\'tkazilmoqda...' : 'Auditni Ishga Tushirish'}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1520,9 +2009,9 @@ export const VSCodeStudio: React.FC<{
       {/* Bottom Status Bar */}
       <div className="h-6 bg-[#06B6D4] text-[#0B0F19] font-mono text-[11px] flex items-center justify-between px-3 font-semibold select-none">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#0B0F19]" />
-            main
+          <span className="flex items-center gap-1.5 font-bold">
+            <GitBranch className="w-3.5 h-3.5 text-[#0B0F19]" />
+            <span>{gitBranch}</span>
           </span>
           <span className="hidden sm:inline">
             {previewError ? '1 xatolik aniqlandi' : '0 xato, 0 ogohlantirish'}

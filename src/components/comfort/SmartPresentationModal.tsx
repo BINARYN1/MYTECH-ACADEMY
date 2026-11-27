@@ -15,6 +15,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { Lesson } from '../../types';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 
 interface SmartPresentationModalProps {
   isOpen: boolean;
@@ -274,7 +275,7 @@ export const SmartPresentationModal: React.FC<SmartPresentationModalProps> = ({
                 <div
                   className="text-foreground text-lg sm:text-2xl leading-relaxed"
                   dangerouslySetInnerHTML={{
-                    __html: lesson.deepCodeAnalysis?.executionResult?.browserOutput || lesson.deepCodeAnalysis?.code || '<p>Natija ko\'rinishi</p>'
+                    __html: sanitizeHtml(lesson.deepCodeAnalysis?.executionResult?.browserOutput || lesson.deepCodeAnalysis?.code || '<p>Natija ko\'rinishi</p>')
                   }}
                 />
               </div>

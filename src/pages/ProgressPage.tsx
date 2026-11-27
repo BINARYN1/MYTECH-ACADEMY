@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   TrendingUp, 
   Award, 
@@ -7,18 +8,41 @@ import {
   BookOpen, 
   Download, 
   FileText,
-  Shield
+  Shield,
+  Target,
+  Compass,
+  Sparkles,
+  Zap,
+  ArrowRight
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { useToast } from '../context/ModalContext';
 import { TRACKS } from '../data/tracksData';
 import { PersonalReportModal } from '../components/analytics/PersonalReportModal';
 import { SmartRevisionPanel } from '../components/knowledge/SmartRevisionPanel';
 import { WeaknessDetectorCard } from '../components/knowledge/WeaknessDetectorCard';
 import { PageHeader, Card, StatCard, Button, ProgressBar, Badge } from '../components/ui';
+import { GamificationService, DynamicMission, SeasonalEvent } from '../services/gamificationService';
+import { CareerIntelligenceService } from '../services/careerIntelligenceService';
 
 export const ProgressPage: React.FC = () => {
   const { progress } = useProgress();
+  const showToast = useToast();
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [missions, setMissions] = useState<DynamicMission[]>(() => GamificationService.getMissions());
+  const [season, setSeason] = useState<SeasonalEvent>(() => GamificationService.getActiveSeason());
+  const careerSummary = CareerIntelligenceService.getAllReportsSummary();
+
+  const handleClaimMission = async (missionId: string) => {
+    const res = await GamificationService.claimMissionReward(missionId);
+    if (res.success) {
+      showToast(res.message, 'success');
+      setMissions(GamificationService.getMissions());
+      setSeason(GamificationService.getActiveSeason());
+    } else {
+      showToast(res.message, 'warning');
+    }
+  };
 
   // Total lessons in curriculum
   const totalLessons = TRACKS.reduce((acc, t) => acc + t.totalLessons, 0);
@@ -153,6 +177,137 @@ export const ProgressPage: React.FC = () => {
 
       {/* Weakness Detector Card */}
       <WeaknessDetectorCard />
+
+      {/* Dynamic Missions & Season Battle Pass */}
+      <Card className="p-5 space-y-4 bg-[#111A29] border-[#253148]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#253148] pb-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-[#8AB4FF]" />
+              <h3 className="text-sm font-bold text-[#F3F6FC] font-mono">
+                Bugungi Dinamik Missiyalar & Genesis Pass (1-Mavsum)
+              </h3>
+            </div>
+            <p className="text-xs text-[#9AA8BD]">
+              {season.tagline} • Mavsum darajasi: <strong>Lvl {season.currentLevel}</strong> ({season.currentXP} XP)
+            </p>
+          </div>
+
+          <Link
+            to="/quests"
+            className="text-xs font-mono text-[#8AB4FF] hover:underline flex items-center gap-1 self-start sm:self-auto"
+          >
+            <span>Barcha Questlar</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {/* Missions Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {missions.map((m) => {
+            const isDone = m.currentCount >= m.targetCount;
+            const percent = Math.min(100, Math.round((m.currentCount / m.targetCount) * 100));
+
+            return (
+              <div
+                key={m.id}
+                className="p-3.5 rounded-xl bg-[#151E2C] border border-[#253148] flex flex-col justify-between space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#111A29] text-[#8AB4FF] border border-[#253148] uppercase">
+                        {m.type === 'daily' ? 'Kunlik' : 'Haftalik'}
+                      </span>
+                      <span className="text-xs font-bold text-[#F3F6FC]">{m.titleUz}</span>
+                    </div>
+                    <p className="text-[11px] text-[#9AA8BD]">{m.descriptionUz}</p>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-[#10B981] shrink-0">
+                    +{m.xpReward} XP
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[10px] font-mono text-[#9AA8BD]">
+                    <span>Bajarildi: {m.currentCount} / {m.targetCount}</span>
+                    <span>{percent}%</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#080B12] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#8AB4FF] rounded-full transition-all"
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+
+                  <div className="flex justify-end pt-1">
+                    {m.isClaimed ? (
+                      <Badge variant="success" size="sm">✓ XP Qabul Qilindi</Badge>
+                    ) : isDone ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleClaimMission(m.id)}
+                        icon={<Sparkles className="w-3 h-3" />}
+                        className="text-xs"
+                      >
+                        XP Olish (+{m.xpReward})
+                      </Button>
+                    ) : (
+                      <span className="text-[11px] font-mono text-[#9AA8BD]">Jarayonda...</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Career Intelligence & Verified Readiness Radar */}
+      <Card className="p-5 space-y-4 bg-[#111A29] border-[#253148]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#253148] pb-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#8AB4FF]" />
+              <h3 className="text-sm font-bold text-[#F3F6FC] font-mono">
+                IT Karyera & Ko'nikmalar Tayyorgarligi
+              </h3>
+            </div>
+            <p className="text-xs text-[#9AA8BD]">
+              Darslar, laboratoriyalar va 3D dunyo bo'yicha to'plangan real bilimingiz asosida kasbiy tayyorgarlik darajasi
+            </p>
+          </div>
+
+          <Link
+            to="/career-roadmap"
+            className="text-xs font-mono text-[#8AB4FF] hover:underline flex items-center gap-1 self-start sm:self-auto"
+          >
+            <span>Batafsil Yo'l Xaritasi</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {Object.entries(careerSummary).slice(0, 4).map(([id, info]) => (
+            <div key={id} className="p-3 rounded-xl bg-[#151E2C] border border-[#253148] space-y-2">
+              <div className="text-xs font-bold text-[#F3F6FC] truncate">{info.titleUz}</div>
+              <div className="flex justify-between items-center">
+                <span className="text-lg font-bold font-mono text-[#8AB4FF]">{info.percent}%</span>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#111A29] text-[#9AA8BD] border border-[#253148] truncate">
+                  {info.level}
+                </span>
+              </div>
+              <div className="w-full h-1 bg-[#080B12] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#8AB4FF] rounded-full"
+                  style={{ width: `${info.percent}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       {/* Quiz Scores Table */}
       <Card className="p-5 space-y-4">

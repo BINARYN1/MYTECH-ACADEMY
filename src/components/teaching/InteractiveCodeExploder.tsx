@@ -17,6 +17,7 @@ import {
   Eye
 } from 'lucide-react';
 import { CodeAnalysisSection, CodeBreakdownLine, CodeBreakdownToken } from '../../types';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 
 interface InteractiveCodeExploderProps {
   analysis?: CodeAnalysisSection;
@@ -434,7 +435,7 @@ export const InteractiveCodeExploder: React.FC<InteractiveCodeExploderProps> = (
                 ) : (
                   <div
                     className="prose dark:prose-invert max-w-none text-sm"
-                    dangerouslySetInnerHTML={{ __html: codeText }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(codeText) }}
                   />
                 )}
               </div>

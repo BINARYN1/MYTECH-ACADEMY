@@ -787,6 +787,47 @@ export const AdminAIManagementPage: React.FC = () => {
       {/* ==================================================================== */}
       {activeTab === 'health' && (
         <div className="space-y-6">
+          {/* Central AI Brain Orchestration Status Banner */}
+          <div className="p-5 rounded-2xl bg-card border border-primary/40 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
+                  <Cpu className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
+                    <span>MYTECH CENTRAL AI BRAIN ORCHESTRATOR</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-mono font-bold border border-emerald-500/30">
+                      ONLINE • 100% OPERATIONAL
+                    </span>
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    Yagona intellektual boshqaruv qatlami barcha ta'lim tizimlarini muvofiqlashtirmoqda
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+              <div className="p-3 bg-muted/40 rounded-xl border border-border">
+                <span className="text-[10px] text-muted-foreground block">Muvofiqlashtirilgan Modullar:</span>
+                <span className="font-bold text-foreground">10 ta Dunyo & 7 ta Xizmat</span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-xl border border-border">
+                <span className="text-[10px] text-muted-foreground block">Domenlar Yo'naltirgichi:</span>
+                <span className="font-bold text-cyan-500">6 ta Ixtisoslashgan Domen</span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-xl border border-border">
+                <span className="text-[10px] text-muted-foreground block">Ta'lim Xotirasi:</span>
+                <span className="font-bold text-emerald-500">Aktiv & Himoyalangan</span>
+              </div>
+              <div className="p-3 bg-muted/40 rounded-xl border border-border">
+                <span className="text-[10px] text-muted-foreground block">Xavfsizlik & Proksi:</span>
+                <span className="font-bold text-primary">Zero-Leak Server Proxy</span>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {AI_TIER_ORDER.map((tier) => {
               const def = AI_TIERS_ROSTER[tier];

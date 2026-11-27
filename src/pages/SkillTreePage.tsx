@@ -22,11 +22,13 @@ import {
 } from 'lucide-react';
 import { useRPG } from '../context/RPGContext';
 import { SkillBranchId, SkillNode } from '../types/rpg';
+import { VisualKnowledgeGraph } from '../components/knowledge/VisualKnowledgeGraph';
 
 export const SkillTreePage: React.FC = () => {
   const navigate = useNavigate();
   const { skillBranches, selectedSkillNode, setSelectedSkillNode, userLevel } = useRPG();
 
+  const [viewMode, setViewMode] = useState<'graph' | 'tree'>('graph');
   const [activeBranchId, setActiveBranchId] = useState<SkillBranchId>('frontend');
 
   const currentBranch =
@@ -73,11 +75,39 @@ export const SkillTreePage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono self-end sm:self-auto">
+          <div className="flex items-center gap-1 p-1 bg-muted rounded-xl border border-border">
+            <button
+              onClick={() => setViewMode('graph')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === 'graph'
+                  ? 'bg-card text-foreground font-bold shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Knowledge Graph
+            </button>
+            <button
+              onClick={() => setViewMode('tree')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                viewMode === 'tree'
+                  ? 'bg-card text-foreground font-bold shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              RPG Tree
+            </button>
+          </div>
+
           <div className="px-3 py-1.5 rounded-xl bg-muted/60 border border-border text-muted-foreground">
             Joriy Daraja: <span className="font-bold text-foreground">Level {userLevel}</span>
           </div>
         </div>
       </div>
+
+      {viewMode === 'graph' ? (
+        <VisualKnowledgeGraph />
+      ) : (
+        <>
 
       {/* Branch Tabs */}
       <div className="p-2 rounded-2xl bg-card border border-border shadow-xs overflow-x-auto flex items-center gap-2 no-scrollbar">
@@ -313,6 +343,8 @@ export const SkillTreePage: React.FC = () => {
           )}
         </aside>
       </div>
+      </>
+      )}
     </div>
   );
 };

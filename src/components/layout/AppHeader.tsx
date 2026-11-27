@@ -15,12 +15,15 @@ import {
   LogOut, 
   ShieldAlert,
   Award,
-  Zap
+  Zap,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ModalContext';
+import { useVoice } from '../../context/VoiceContext';
 import { AuthModal } from '../auth/AuthModal';
 
 interface AppHeaderProps {
@@ -43,6 +46,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const { theme, toggleTheme, performanceMode, togglePerformanceMode } = useTheme();
   const { user, session, isAdmin, signOut } = useAuth();
   const showToast = useToast();
+  const { isSpeaking, settings: voiceSettings, updateSettings: updateVoiceSettings, stop: stopVoice } = useVoice();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -194,6 +198,45 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           >
             <Brain className="w-3.5 h-3.5" />
             <span>AI Mentor</span>
+          </button>
+
+          {/* Voice & Speech Accessibility Control */}
+          <button
+            onClick={() => {
+              if (isSpeaking) {
+                stopVoice();
+              } else {
+                const next = !voiceSettings.autoSpeak;
+                updateVoiceSettings({ autoSpeak: next });
+                showToast(next ? "Ovozli Hamroh (TTS): Yoqildi" : "Ovozli Hamroh (TTS): O'chirildi", 'info');
+              }
+            }}
+            className={`p-1.5 rounded-lg transition-colors border flex items-center gap-1.5 ${
+              isSpeaking
+                ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/40 animate-pulse'
+                : voiceSettings.autoSpeak
+                ? 'bg-[#8AB4FF]/10 text-[#8AB4FF] border-[#8AB4FF]/30'
+                : 'text-[#9AA8BD] hover:text-[#F3F6FC] hover:bg-[#111A29] border-[#253148]'
+            }`}
+            title={
+              isSpeaking
+                ? "Ovoz ijro etilmoqda (To'xtatish uchun bosing)"
+                : voiceSettings.autoSpeak
+                ? "Ovozli o'qish yoqilgan. O'chirish uchun bosing"
+                : "Ovozli o'qish (TTS) ni yoqish"
+            }
+            aria-label="Toggle Voice Narration"
+          >
+            {isSpeaking ? (
+              <Volume2 className="w-3.5 h-3.5 animate-bounce" />
+            ) : voiceSettings.autoSpeak ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5" />
+            )}
+            <span className="text-[10px] font-mono font-bold hidden xl:inline">
+              {isSpeaking ? 'TALKING' : voiceSettings.autoSpeak ? 'VOICE ON' : 'VOICE OFF'}
+            </span>
           </button>
 
           {/* Performance Mode Control (Eco vs High) */}

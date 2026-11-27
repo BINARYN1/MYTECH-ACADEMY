@@ -25,7 +25,7 @@ export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { signIn, session, isAdmin, signOut } = useAuth();
 
-  const [email, setEmail] = useState('malumotlar61@gmail.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberSession, setRememberSession] = useState(true);
@@ -67,9 +67,7 @@ export const AdminLoginPage: React.FC = () => {
           return;
         }
 
-        const isSuperAdmin = 
-          email.trim().toLowerCase() === 'malumotlar61@gmail.com' ||
-          await AdminService.checkIsAdmin(userId);
+        const isSuperAdmin = await AdminService.checkIsAdmin(userId);
 
         if (isSuperAdmin) {
           navigate('/admin', { replace: true });

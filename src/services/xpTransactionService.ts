@@ -76,21 +76,62 @@ export class XPTransactionService {
       console.error('Failed to persist XP transaction locally:', e);
     }
 
-    // Try background sync with Supabase if online
+    // 1. Try atomic server RPC if Supabase is connected and user is logged in
     try {
       if (supabase && userId) {
-        await (supabase as any).from('xp_transactions').insert({
-          id: transactionId,
-          user_id: userId,
-          source_type: sourceType,
-          source_id: sourceId,
-          amount,
-          created_at: newTx.createdAt
+        const { data, error } = await (supabase as any).rpc('award_idempotent_xp', {
+          p_tx_id: transactionId,
+          p_source_type: sourceType,
+          p_source_id: sourceId,
+          p_amount: amount
         });
+
+        if (!error && data) {
+          if (data.already_awarded) {
+            transactions[transactionId] = {
+              id: transactionId,
+              userId,
+              sourceType,
+              sourceId,
+              amount: 0,
+              createdAt: new Date().toISOString()
+            };
+            try {
+              localStorage.setItem(STORAGE_XP_TRANSACTIONS_KEY, JSON.stringify(transactions));
+            } catch (_) {}
+
+            return {
+              success: true,
+              alreadyAwarded: true,
+              awardedAmount: 0
+            };
+          }
+
+          // Newly awarded by server
+          transactions[transactionId] = {
+            id: transactionId,
+            userId,
+            sourceType,
+            sourceId,
+            amount: data.awarded_amount ?? amount,
+            createdAt: new Date().toISOString()
+          };
+          try {
+            localStorage.setItem(STORAGE_XP_TRANSACTIONS_KEY, JSON.stringify(transactions));
+          } catch (_) {}
+
+          return {
+            success: true,
+            alreadyAwarded: false,
+            awardedAmount: data.awarded_amount ?? amount
+          };
+        }
       }
     } catch (_) {
-      // Offline fallback is already stored in localStorage
+      // Server RPC error; continue with local storage idempotency
     }
+
+    // 2. Offline / Local fallback idempotency
 
     return {
       success: true,

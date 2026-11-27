@@ -19,6 +19,7 @@ import { useCompanion } from '../../context/CompanionContext';
 import { useToast } from '../../context/ModalContext';
 import { LanguageCode } from '../../types/mylang';
 import { SUPPORTED_LANGUAGES } from '../../data/languages/myLangCurriculum';
+import { AIClient } from '../../services/aiClient';
 
 interface AICompanionLanguageChatProps {
   langCode: LanguageCode;
@@ -84,7 +85,6 @@ export const AICompanionLanguageChat: React.FC<AICompanionLanguageChatProps> = (
     setMessages(newMessages);
     setIsProcessing(true);
 
-    const apiKey = localStorage.getItem('mytech_gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || '';
     const systemPrompt = `
 You are ${activeCompanion.name}, a warm and patient language tutor teaching ${langMeta?.nameUz} (${langMeta?.nativeName}).
 Current topic: ${lessonTopic}.
@@ -96,26 +96,16 @@ Rules:
 `.trim();
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: `${systemPrompt}\n\nLearner said: "${text}"` }]
-          }
-        ],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 250 }
-      };
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const aiRes = await AIClient.requestAI({
+        prompt: `Learner said: "${text}"`,
+        systemPrompt,
+        modelTier: 'Standard',
+        maxTokens: 250,
+        temperature: 0.7
       });
 
-      if (!res.ok) throw new Error('Gemini API Error');
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const rawText = aiRes.text || '';
+      if (!rawText) throw new Error('AI response empty');
 
       let targetText = rawText;
       let uzbekNotes = '';

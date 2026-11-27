@@ -159,17 +159,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }).eq('id', userId);
       }
 
-      // Check admin status
-      const isOfficialSuperAdmin = authEmail?.toLowerCase() === 'malumotlar61@gmail.com';
-      const adminFlag = isOfficialSuperAdmin || (await AdminService.checkIsAdmin(userId));
+      // Check admin status strictly through AdminService & database roles
+      const adminFlag = await AdminService.checkIsAdmin(userId);
       setIsAdmin(adminFlag);
-      if (isOfficialSuperAdmin) {
-        setUser(prev => ({
-          ...prev,
-          role: 'admin',
-          name: prev.name === 'Texnologiya Muhandisi' ? 'SuperAdmin_Malumotlar' : prev.name
-        }));
-      }
     } catch (err: any) {
       console.warn('Profile fetch warning (schema might need init):', err);
     }
@@ -184,15 +176,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    // 1. Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // 1. Get initial session securely and await profile before completing loading
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return;
       setSession(session);
       setSupabaseUser(session?.user ?? null);
       if (session?.user) {
-        fetchProfile(session.user.id, session.user.email);
+        await fetchProfile(session.user.id, session.user.email);
       }
-      setIsLoading(false);
+      if (mounted) setIsLoading(false);
     }).catch(err => {
       if (mounted) {
         console.warn('Initial session error:', err);
@@ -294,7 +286,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (data.user) {
         // Create initial profile row directly as fallback if trigger didn't run
         try {
-          await supabase.from('profiles').insert([
+          const { error: profileErr } = await supabase.from('profiles').insert([
             {
               id: data.user.id,
               username: username.trim(),
@@ -306,7 +298,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               role: 'student'
             }
           ]);
-        } catch (_) {}
+          if (profileErr && profileErr.code !== '23505') {
+            console.error('Profile creation error during signup:', profileErr.message);
+          }
+        } catch (insertCatchErr) {
+          console.error('Unexpected profile creation exception:', insertCatchErr);
+        }
 
         await fetchProfile(data.user.id, data.user.email);
       }

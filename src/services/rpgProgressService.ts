@@ -17,6 +17,7 @@ import { INITIAL_QUESTS } from '../data/rpg/questsData';
 import { ROOM_ITEMS_CATALOG, DEFAULT_USER_ROOM_CONFIG } from '../data/rpg/roomItemsData';
 import { SKILL_TREE_BRANCHES } from '../data/rpg/skillTreeData';
 import { UserProgress } from '../types';
+import { AIClient } from './aiClient';
 
 const QUESTS_STORAGE_KEY = 'mytech_rpg_quests_v1';
 const ROOM_STORAGE_KEY = 'mytech_rpg_room_config_v1';
@@ -233,11 +234,6 @@ export class RPGProgressService {
     query: string,
     diagnostic: LearningDiagnostic
   ): Promise<AICoachConsultation> {
-    const apiKey =
-      localStorage.getItem('mytech_gemini_api_key') ||
-      import.meta.env.VITE_GEMINI_API_KEY ||
-      '';
-
     const systemPrompt = `
 Sen MYTECH ACADEMY platformasining "AI Personal Coach" (Shaxsiy IT Murabbiy)san.
 O'quvchi ma'lumotlari:
@@ -256,27 +252,16 @@ Vazifang:
 `.trim();
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: `${systemPrompt}\n\nO'quvchi murojaati: "${query}"` }]
-          }
-        ],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
-      };
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const aiRes = await AIClient.requestAI({
+        prompt: `O'quvchi murojaati: "${query}"`,
+        systemPrompt,
+        modelTier: 'Advanced',
+        maxTokens: 300,
+        temperature: 0.7
       });
 
-      if (!res.ok) throw new Error(`API HTTP ${res.status}`);
-
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const rawText = aiRes.text || '';
+      if (!rawText) throw new Error('AI Coach offline');
 
       let reply = rawText;
       let planItems: string[] = [

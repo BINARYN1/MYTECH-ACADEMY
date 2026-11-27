@@ -3,6 +3,8 @@
 // Arduino, ESP32, Sensors, Motors & Simulation Diagnostics
 // ==========================================
 
+import { AIClient } from './aiClient';
+
 const GEMINI_STORAGE_KEY = 'mytech_gemini_api_key';
 
 export interface RoboticsDiagnosticResult {
@@ -15,22 +17,12 @@ export interface RoboticsDiagnosticResult {
 }
 
 export class AIRoboticsMentorService {
-  private static getApiKey(): string {
-    const userKey = localStorage.getItem(GEMINI_STORAGE_KEY) || localStorage.getItem('mytech_gemini_key') || '';
-    if (userKey) return userKey.trim();
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
-    if (envKey && !envKey.includes('your-key')) return envKey;
-    return '';
-  }
-
   /**
    * Explain Arduino / ESP32 code line by line with hardware context
    */
   public static async explainCodeLineByLine(code: string, platform: 'arduino' | 'esp32' = 'arduino'): Promise<string> {
-    const key = this.getApiKey();
-    if (key) {
-      try {
-        const prompt = `Siz MYTECH ACADEMY ning professional Robototexnika va Mikrokontrollerlar bo'yicha katta muhandis-ustozisiz.
+    try {
+      const prompt = `Siz MYTECH ACADEMY ning professional Robototexnika va Mikrokontrollerlar bo'yicha katta muhandis-ustozisiz.
 Quyidagi ${platform.toUpperCase()} kodining har bir muhim qatori, pinlar sozlanishi, registrlari va apparat bilan qanday muloqot qilishini sodda, qiziqarli va professional o'zbek tilida tushuntirib bering.
 Diqqat: Kod ijro etilgani haqida soxta ma'lumot bermang. Faqat statik apparat tahlilini taqdim eting.
 
@@ -39,25 +31,16 @@ Kod:
 ${code}
 \`\`\``;
 
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${key}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }]
-            })
-          }
-        );
+      const aiRes = await AIClient.requestAI({
+        prompt,
+        modelTier: 'Standard',
+        maxTokens: 1500,
+        temperature: 0.5
+      });
 
-        if (response.ok) {
-          const data = await response.json();
-          const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) return reply;
-        }
-      } catch (e) {
-        console.warn('Gemini API call failed, using built-in robotics knowledge base', e);
-      }
+      if (aiRes.text) return aiRes.text;
+    } catch (e) {
+      console.warn('AI call failed, using built-in robotics knowledge base', e);
     }
 
     // High-craft Built-in Rule Engine

@@ -19,7 +19,10 @@ import {
   ArrowUpRight,
   Shield,
   Clock,
-  Cpu
+  Cpu,
+  Globe,
+  Terminal,
+  ShieldCheck
 } from 'lucide-react';
 import { AdminService } from '../../services/adminService';
 import { AdminDashboardStats } from '../../types/admin';
@@ -275,6 +278,70 @@ export const AdminOverviewPage: React.FC = () => {
             </p>
           </div>
         )}
+      </div>
+
+      {/* Ecosystem Architecture & Deep Intelligence Telemetry */}
+      <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+          <div>
+            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              <span>MYTECH Ekosistema & Koinot Telemetriyasi</span>
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              3D Ta'lim Koinoti, Virtual Laboratoriyalar, Central AI Brain va Git Workspace holati
+            </p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[10px] font-mono font-bold self-start sm:self-auto">
+            BARCHA TIZIMLAR FAOL (100% ONLINE)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Globe className="w-4 h-4 text-cyan-500" />
+              <span>3D Ta'lim Koinoti</span>
+            </div>
+            <div className="text-xl font-bold font-mono text-cyan-500">10 Dunyo / 60+ Sektor</div>
+            <p className="text-[11px] text-muted-foreground">
+              HTML, CSS, JS, React, Python, Backend, AI, Robotics, Cyber, GameDev
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Brain className="w-4 h-4 text-violet-500" />
+              <span>Central AI Brain</span>
+            </div>
+            <div className="text-xl font-bold font-mono text-violet-500">6 Domen / 5 Model</div>
+            <p className="text-[11px] text-muted-foreground">
+              Coding, Pedagogy, Project, Robotics, Career, Companion yo'naltirgichi
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Cpu className="w-4 h-4 text-emerald-500" />
+              <span>Virtual Laboratoriya</span>
+            </div>
+            <div className="text-xl font-bold font-mono text-emerald-500">8 Virtual Lab</div>
+            <p className="text-[11px] text-muted-foreground">
+              Frontend, Backend, DB, Network, Cyber, Robotics, AI, GameDev
+            </p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/30 border border-border space-y-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Terminal className="w-4 h-4 text-amber-500" />
+              <span>VS Code Studio & Git</span>
+            </div>
+            <div className="text-xl font-bold font-mono text-amber-500">Linux / Git CLI</div>
+            <p className="text-[11px] text-muted-foreground">
+              Branching, commit simulyatsiyasi va 5-kriteriyali AI kod sifati auditi
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { useConfirm, useToast } from '../context/ModalContext';
 import { VoicePreviewCenter } from '../components/voice/VoicePreviewCenter';
 import { PageHeader, Card, Button, Badge } from '../components/ui';
+import { AIClient } from '../services/aiClient';
 
 export const SettingsPage: React.FC = () => {
   const { theme, toggleTheme, performanceMode, togglePerformanceMode } = useTheme();
@@ -32,7 +33,7 @@ export const SettingsPage: React.FC = () => {
   const [apiKeySaved, setApiKeySaved] = useState(false);
 
   const handleSaveApiKey = () => {
-    localStorage.setItem('mytech_gemini_api_key', apiKey.trim());
+    AIClient.setUserCustomKey(apiKey.trim());
     setApiKeySaved(true);
     showToast('Gemini API kaliti muvaffaqiyatli saqlandi', 'success');
     setTimeout(() => setApiKeySaved(false), 2000);

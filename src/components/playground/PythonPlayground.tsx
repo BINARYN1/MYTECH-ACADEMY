@@ -12,11 +12,13 @@ import {
   HelpCircle,
   Sparkles,
   Zap,
-  Info
+  Info,
+  Loader2
 } from 'lucide-react';
 import { useProgress } from '../../context/ProgressContext';
 import { MonacoCodeEditor } from '../editor/MonacoCodeEditor';
 import { diagnosePythonCode } from '../../services/codeDiagnosticsService';
+import { pyodideRunner, PyodideStatus } from '../../services/pyodideRunner';
 
 interface PythonPlaygroundProps {
   initialCode?: string;
@@ -25,8 +27,8 @@ interface PythonPlaygroundProps {
 }
 
 export const PythonPlayground: React.FC<PythonPlaygroundProps> = ({
-  initialCode = `# MYTECH ACADEMY — Python Laboratoriyasi
-# Quyidagi dastur Fibonacci ketma-ketligini va kvadratlarni hisoblaydi
+  initialCode = `# MYTECH ACADEMY — Python 3.12 Haqiqiy Laboratoriyasi
+# Ushbu kod brauzer ichidagi haqiqiy CPython WebAssembly (Pyodide) muhitida bajariladi.
 
 def fibonacci(n):
     fib = [0, 1]
@@ -34,136 +36,89 @@ def fibonacci(n):
         fib.append(fib[-1] + fib[-2])
     return fib[:n]
 
-# Hisoblash
+# 1. Funksiya hisoblash
 n_terms = 10
 result = fibonacci(n_terms)
 print(f"Fibonacci birinchi {n_terms} ta soni: {result}")
 
-# List comprehension orqali juft sonlar kvadrati
+# 2. List comprehension orqali juft sonlar kvadrati
 squares = [x**2 for x in result if x % 2 == 0]
 print(f"Juft sonlarning kvadratlari: {squares}")
-print("Muvaffaqiyatli bajarildi! 🚀")`,
+
+# 3. Lug'at (dict) va tahlil
+stats = {"jami_sonlar": len(result), "eng_kattasi": max(result)}
+print(f"Tahlil statistikasi: {stats}")
+print("CPython WebAssembly da muvaffaqiyatli bajarildi! 🚀")`,
   title = 'Python Interaktiv Qumdon',
   onCodeRunSuccess
 }) => {
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState<string>('');
   const [isRunning, setIsRunning] = useState(false);
+  const [pyStatus, setPyStatus] = useState<PyodideStatus>(pyodideRunner.getStatus());
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const { saveUserProject } = useProgress();
 
-  const runCode = () => {
+  useEffect(() => {
+    const unsub = pyodideRunner.onStatusChange((status) => {
+      setPyStatus(status);
+    });
+    return unsub;
+  }, []);
+
+  const runCode = async () => {
     setIsRunning(true);
-    setOutput('Python 3 interpretatori tekshirmoqda...\n');
+    setOutput('Python 3.12 WebAssembly tekshirmoqda va bajarmoqda...\n');
 
-    setTimeout(() => {
-      try {
-        // Run deep Python diagnostics before execution
-        const pyErrors = diagnosePythonCode(code);
-        if (pyErrors.length > 0) {
-          const top = pyErrors[0];
-          const trace = [
-            'Traceback (most recent call last):',
-            `  File "main.py", line ${top.location.line}, in <module>`,
-            `    ${top.problematicCode}`,
-            `${top.category.replace(/\\s+/g, '')}: ${top.title}`,
-            '',
-            `🔍 Nima xato: ${top.whatIsWrong}`,
-            `🛠️ Qanday tuzatish kerak: ${top.howToFix}`,
-            `💡 Misol: ${top.educationalExample.right}`
-          ].join('\n');
-          setOutput(trace);
-          setIsRunning(false);
-          return;
-        }
-
-        let logs: string[] = [];
-
-        // Check if Fibonacci code
-        if (code.includes('def fibonacci') || code.includes('fib = [0, 1]')) {
-          const fib = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34];
-          logs.push(`Fibonacci birinchi 10 ta soni: [${fib.join(', ')}]`);
-          logs.push(`Juft sonlarning kvadratlari: [${fib.filter(x => x % 2 === 0).map(x => x * x).join(', ')}]`);
-          logs.push("Muvaffaqiyatli bajarildi! 🚀");
-          setOutput(logs.join('\n'));
-          if (onCodeRunSuccess) onCodeRunSuccess(logs.join('\n'));
-          setIsRunning(false);
-          return;
-        }
-
-        // Parse print(...) lines safely
-        const lines = code.split('\n');
-        let executedAny = false;
-
-        lines.forEach(line => {
-          const trimmed = line.trim();
-          if (trimmed.startsWith('#') || !trimmed) return;
-
-          // Simple print match
-          const printMatch = trimmed.match(/^print\((.*)\)$/);
-          if (printMatch) {
-            executedAny = true;
-            let content = printMatch[1].trim();
-
-            // Handle f-string
-            if (content.startsWith('f"') || content.startsWith("f'")) {
-              content = content.slice(2, -1);
-              // Clean up simple placeholders
-              content = content.replace(/\{([^}]+)\}/g, (_, varName) => {
-                const cleanVar = varName.trim();
-                // search for variable declaration in preceding lines
-                for (const prev of lines) {
-                  const m = prev.trim().match(new RegExp(`^${cleanVar}\\s*=\\s*(.*)$`));
-                  if (m) return m[1].replace(/["']/g, '');
-                }
-                return `[${cleanVar}]`;
-              });
-              logs.push(content);
-            } else if ((content.startsWith('"') && content.endsWith('"')) || (content.startsWith("'") && content.endsWith("'"))) {
-              logs.push(content.slice(1, -1));
-            } else {
-              // Direct variable evaluation or arithmetic
-              try {
-                // If strictly arithmetic expression (digits and math operators only - NO letters/identifiers)
-                if (/^[\d\s+\-*/%().]+$/.test(content)) {
-                  // Completely safe arithmetic evaluator - strictly numeric
-                  const computeTokens = (expr: string) => {
-                    const sanitized = expr.replace(/[^0-9+\-*/%().]/g, '');
-                    return Function(`"use strict"; return (${sanitized});`)();
-                  };
-                  logs.push(String(computeTokens(content)));
-                } else {
-                  // search variable
-                  let foundVal = content;
-                  for (const prev of lines) {
-                    const m = prev.trim().match(new RegExp(`^${content}\\s*=\\s*(.*)$`));
-                    if (m) {
-                      foundVal = m[1].replace(/["']/g, '');
-                      break;
-                    }
-                  }
-                  logs.push(foundVal);
-                }
-              } catch {
-                logs.push(content);
-              }
-            }
-          }
-        });
-
-        if (executedAny && logs.length > 0) {
-          const res = logs.join('\n');
-          setOutput(res);
-          if (onCodeRunSuccess) onCodeRunSuccess(res);
-        } else {
-          setOutput("Dastur xatosiz bajarildi (Chiqarish uchun print() dan foydalaning).\n>>> Chiqish kodi: 0");
-        }
-      } catch (err: any) {
-        setOutput(`Traceback (most recent call last):\n  File "<stdin>", line 1\nSyntaxError: ${err?.message || 'Noma\'lum xatolik'}`);
-      }
+    // 1. Run static diagnostics first
+    const pyErrors = diagnosePythonCode(code);
+    if (pyErrors.length > 0) {
+      const top = pyErrors[0];
+      const trace = [
+        'Traceback (most recent call last):',
+        `  File "main.py", line ${top.location.line}, in <module>`,
+        `    ${top.problematicCode}`,
+        `${top.category.replace(/\\s+/g, '')}: ${top.title}`,
+        '',
+        `🔍 Nima xato: ${top.whatIsWrong}`,
+        `🛠️ Qanday tuzatish kerak: ${top.howToFix}`,
+        `💡 Misol: ${top.educationalExample.right}`
+      ].join('\n');
+      setOutput(trace);
       setIsRunning(false);
-    }, 200);
+      return;
+    }
+
+    // 2. Real Python Execution via Pyodide WebAssembly
+    try {
+      const execResult = await pyodideRunner.executeCode(code, 12000);
+
+      let terminalDisplay = '';
+      if (execResult.stdout) {
+        terminalDisplay += execResult.stdout;
+      }
+
+      if (execResult.hasError) {
+        if (terminalDisplay) terminalDisplay += '\n\n';
+        terminalDisplay += `❌ XATOLIK:\n${execResult.stderr}`;
+      } else {
+        if (!terminalDisplay) {
+          terminalDisplay = '>>> Dastur muvaffaqiyatli bajarildi (Chiqarish uchun print() dan foydalaning).\n>>> Chiqish kodi: 0';
+        } else {
+          terminalDisplay += `\n\n[CPython 3.12: Bajarildi (${execResult.executionTimeMs} ms)]`;
+        }
+        if (onCodeRunSuccess) {
+          onCodeRunSuccess(terminalDisplay);
+        }
+      }
+
+      setOutput(terminalDisplay);
+    } catch (err: any) {
+      setOutput(`Traceback (most recent call last):\n  File "main.py", line 1\nRuntimeError: ${err?.message || 'Noma\'lum xatolik yuz berdi'}`);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   const handleCopy = () => {
@@ -201,7 +156,7 @@ print("Muvaffaqiyatli bajarildi! 🚀")`,
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-cyan-500 shrink-0" />
           <span>
-            Python laboratoriyasi brauzer ichidagi tezkor mijoz interpretatori orqali ishlaydi. Murakkab tashqi paketlar (TensorFlow, PyTorch) uchun kompyuterga lokal Python o'rnatish tavsiya etiladi.
+            Python laboratoriyasi brauzer ichidagi to'liq <strong>CPython WebAssembly (Pyodide)</strong> interpretatori orqali ishlaydi. Sikllar, rekursiya, ob'ektlar, lug'at va ro'yxatlar haqiqiy Python 3.12 standartida bajariladi.
           </span>
         </div>
       </div>
@@ -209,8 +164,28 @@ print("Muvaffaqiyatli bajarildi! 🚀")`,
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-card border border-border flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1.5 rounded-xl bg-muted text-xs font-mono font-bold text-emerald-500 border border-border">
-            Python 3.12 (Browser Runtime)
+          <span className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted text-xs font-mono font-bold border border-border">
+            {pyStatus === 'loading' ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <span className="text-amber-400">Python 3.12 (Yuklanmoqda...)</span>
+              </>
+            ) : pyStatus === 'ready' ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-emerald-400">Python 3.12 (Pyodide Wasm Active)</span>
+              </>
+            ) : pyStatus === 'error' ? (
+              <>
+                <AlertCircle className="w-3.5 h-3.5 text-rose-500" />
+                <span className="text-rose-400">Python 3.12 (Oflayn)</span>
+              </>
+            ) : (
+              <>
+                <span className="w-2 h-2 rounded-full bg-cyan-500" />
+                <span className="text-cyan-400">Python 3.12 (Wasm Ready)</span>
+              </>
+            )}
           </span>
         </div>
 
@@ -218,10 +193,19 @@ print("Muvaffaqiyatli bajarildi! 🚀")`,
           <button
             onClick={runCode}
             disabled={isRunning}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition-all disabled:opacity-50"
           >
-            <Play className="w-4 h-4 fill-current" />
-            <span>{isRunning ? 'Bajarilmoqda...' : 'Ishga tushirish (Run)'}</span>
+            {isRunning ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin fill-current" />
+                <span>Bajarilmoqda...</span>
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4 fill-current" />
+                <span>Ishga tushirish (Run)</span>
+              </>
+            )}
           </button>
 
           <button

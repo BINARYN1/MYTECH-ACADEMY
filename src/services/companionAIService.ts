@@ -7,6 +7,8 @@ import { CompanionId, EmotionState } from '../types/companion';
 import { COMPANIONS_ROSTER } from '../data/companionsData';
 import { ActivityLoggerService } from './activityLoggerService';
 import { voiceManager } from './voice/voiceManager';
+import { AIClient } from './aiClient';
+import { CentralAIBrain } from './ai/centralAIBrain';
 
 export interface AIResponse {
   text: string;
@@ -18,149 +20,44 @@ export class CompanionAIService {
 
   public static setApiKey(key: string): void {
     localStorage.setItem(this.userCustomKeyStorage, key.trim());
+    localStorage.setItem('mytech_gemini_key', key.trim());
   }
 
   public static getApiKey(): string {
-    const userKey = localStorage.getItem(this.userCustomKeyStorage)?.trim();
-    if (userKey) return userKey;
-    const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined)?.trim();
-    if (envKey && !envKey.includes('your-key')) return envKey;
-    return '';
+    return localStorage.getItem(this.userCustomKeyStorage)?.trim() || localStorage.getItem('mytech_gemini_key')?.trim() || '';
   }
 
-  // 1. Ask Companion AI (Gemini 1.5 Flash / Pro endpoint)
+  // 1. Ask Companion AI (routed through Central AI Brain)
   public static async askCompanion(
     companionId: CompanionId,
     userQuery: string,
     context?: { lessonTitle?: string; currentCode?: string; errorText?: string }
   ): Promise<AIResponse> {
-    const profile = COMPANIONS_ROSTER[companionId] || COMPANIONS_ROSTER.shadow_ninja;
-    const apiKey = this.getApiKey();
-
-    const systemPrompt = `
-Sening isming: ${profile.name} (${profile.japaneseTitle}).
-Sening roling: ${profile.roleUz}.
-Sening xaraktering: ${profile.loreUz} - ${profile.taglineUz}.
-Sen MYTECH ACADEMY o'quvchisiga dasturlashni o'rganishda yordam beruvchi do'stona, ilhomlantiruvchi va aqlli 3D anime hamrohsan.
-
-Qoidalar:
-1. O'quvchi bilan FAQAT o'zbek tilida, do'stona, qisqa va aniq gaplash (maksimum 2-3 ta gap).
-2. O'quvchining savoliga o'z qahramoning uslubida javob ber. Masalan, Ninja kabi chaqqon va donishmand, Xaker kabi zamonaviy, Samuray kabi sharafli.
-3. O'quvchiga motivatsiya ber, xato bo'lsa xotirjamlik bilan yechimni topishga unda.
-4. Javobing oxirida bitta emotsiyani quyidagi shaklda bildir: [EMOTION: happy/thinking/celebrating/comforting/idle].
-`.trim();
-
-    let userMessageWithContext = userQuery;
-    if (context?.lessonTitle) {
-      userMessageWithContext += `\n[Joriy dars: ${context.lessonTitle}]`;
-    }
-    if (context?.errorText) {
-      userMessageWithContext += `\n[O'quvchi duch kelgan xato: ${context.errorText}]`;
-    }
-    if (context?.currentCode) {
-      userMessageWithContext += `\n[O'quvchi yozgan kod:\n${context.currentCode}\n]`;
-    }
-
-    // Agar API kaliti umuman yo'q bo'lsa fallback berish
-    if (!apiKey) {
-      const fallback = this.getFallbackResponse(companionId, userQuery);
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: 'ai_basic',
-        modelName: 'Offline Fallback',
-        status: 'success',
-        promptTokens: 0,
-        completionTokens: 0,
-        latencyMs: 10,
-        actionType: 'voice_companion'
-      });
-      return fallback;
-    }
-
-    const startTime = performance.now();
-
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
-      
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: `${systemPrompt}\n\nFoydalanuvchi murojaati: "${userMessageWithContext}"` }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 250
+      const brainResponse = await CentralAIBrain.queryBrain({
+        query: userQuery,
+        domain: 'companion',
+        context: {
+          companionId,
+          lessonTitle: context?.lessonTitle,
+          code: context?.currentCode,
+          error: context?.errorText
         }
-      };
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
       });
 
-      const latency = Math.round(performance.now() - startTime);
-
-      if (!res.ok) {
-        throw new Error(`Gemini API HTTP ${res.status}`);
+      if (brainResponse.text) {
+        return {
+          text: brainResponse.text,
+          emotion: brainResponse.companionEmotion || 'happy'
+        };
       }
-
-      const data = await res.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const promptTokens = data?.usageMetadata?.promptTokenCount || 40;
-      const completionTokens = data?.usageMetadata?.candidatesTokenCount || 60;
-
-      // Parse emotion tag if present
-      let emotion: EmotionState = 'talking';
-      let cleanText = rawText;
-
-      const emotionMatch = rawText.match(/\[EMOTION:\s*(happy|thinking|celebrating|comforting|idle)\]/i);
-      if (emotionMatch) {
-        emotion = emotionMatch[1].toLowerCase() as EmotionState;
-        cleanText = rawText.replace(/\[EMOTION:.*?\]/gi, '').trim();
-      }
-
-      if (!cleanText) {
-        cleanText = this.getFallbackResponse(companionId, userQuery).text;
-      }
-
-      // Log AI Usage to Supabase
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: 'ai_standard',
-        modelName: 'Gemini 1.5 Flash (Companion)',
-        status: 'success',
-        promptTokens,
-        completionTokens,
-        latencyMs: latency,
-        actionType: 'voice_companion'
-      });
-
-      await ActivityLoggerService.logActivity({
-        activityType: 'ai_chat',
-        title: `${profile.name} bilan 3D muloqot o'tkazildi`,
-        details: { companionId, emotion },
-        xpEarned: 5
-      });
-
-      return { text: cleanText, emotion };
-    } catch (err: any) {
-      const latency = Math.round(performance.now() - startTime);
-      console.warn('Companion AI fallback active:', err);
-
-      await ActivityLoggerService.logAIUsage({
-        aiModelCode: 'ai_standard',
-        modelName: 'Gemini 1.5 Flash (Companion)',
-        status: 'error',
-        latencyMs: latency,
-        errorMessage: err.message || 'API Connection Failed',
-        actionType: 'voice_companion'
-      });
-
-      return this.getFallbackResponse(companionId, userQuery);
+    } catch (e) {
+      console.warn('Central AI Brain companion fallback triggered:', e);
     }
+
+    // Offline Fallback
+    const fallback = this.getFallbackResponse(companionId, userQuery);
+    return fallback;
   }
 
   // Fallback intelligent responses when offline or network fails

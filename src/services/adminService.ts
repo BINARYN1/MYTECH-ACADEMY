@@ -24,14 +24,15 @@ export class AdminService {
     }
 
     try {
-      // 0. Primary Super Admin hardcheck by verified email / ID
-      const { data: sessionData } = await supabase.auth.getSession();
-      const currentUser = sessionData?.session?.user;
-      if (currentUser?.email?.toLowerCase() === 'malumotlar61@gmail.com') {
-        return true;
-      }
+      // 1. Call database security definer function is_admin(userId) if available
+      try {
+        const { data: rpcAdmin, error: rpcErr } = await supabase.rpc('is_admin', { check_user_id: userId });
+        if (!rpcErr && rpcAdmin === true) {
+          return true;
+        }
+      } catch (_) {}
 
-      // 1. Check user_roles table
+      // 2. Check user_roles table
       const { data: roleData, error: roleError } = await supabase
         .from('user_roles')
         .select('role')
@@ -43,7 +44,7 @@ export class AdminService {
         return true;
       }
 
-      // 2. Check profiles role column
+      // 3. Check profiles role column
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
         .select('role')
@@ -563,7 +564,7 @@ export class AdminService {
       supabaseUrl: import.meta.env.VITE_SUPABASE_URL || 'Aniqlanmagan',
       authHealthy: false,
       databaseSchemaReady: false,
-      aiServiceHealthy: Boolean(import.meta.env.VITE_GEMINI_API_KEY),
+      aiServiceHealthy: Boolean(localStorage.getItem('mytech_gemini_api_key') || localStorage.getItem('mytech_gemini_key') || isSupabaseConfigured),
       activeConnectionsCount: 1,
       lastPingMs: 0,
       status: 'error'

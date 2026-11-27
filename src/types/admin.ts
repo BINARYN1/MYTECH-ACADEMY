@@ -4,7 +4,7 @@
 // ============================================================================
 
 export type UserAccountStatus = 'active' | 'suspended' | 'banned';
-export type UserPlatformRole = 'student' | 'researcher' | 'engineer' | 'admin';
+export type UserPlatformRole = 'student' | 'researcher' | 'engineer' | 'admin' | 'super_admin';
 
 export interface DbUserProfile {
   id: string;

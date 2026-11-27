@@ -28,11 +28,11 @@ export const AdminGuard: React.FC = () => {
   }
 
   // 2. Authenticated, but NOT an admin -> Redirect to student dashboard (/)
-  // Xavfsizlik: faqat server/baza tomonidan tasdiqlangan huquqlarga tayanadi (localStorage ga emas)
+  // Xavfsizlik: faqat server/baza tomonidan tasdiqlangan huquqlarga tayanadi
   const isAuthorized = 
     isAdmin || 
     dbProfile?.role === 'admin' ||
-    session?.user?.email?.toLowerCase() === 'malumotlar61@gmail.com';
+    dbProfile?.role === 'super_admin';
   if (!isAuthorized) {
     return <Navigate to="/" replace />;
   }
